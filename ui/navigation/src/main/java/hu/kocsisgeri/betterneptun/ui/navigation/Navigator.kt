@@ -46,24 +46,67 @@ internal val LocalSharedTransitionScope =
         error("No shared transition scope provided")
     }
 
+/**
+ * Interface defining the navigation operations and state management for the application.
+ *
+ * It manages a backstack of [NavKey]s and provides methods for forward and backward
+ * navigation, as well as high-level UI rendering via the [Content] composable.
+ */
 interface Navigator {
+
+    /**
+     * The current stack of navigation keys representing the history of screens.
+     * The last element in the list represents the currently active screen.
+     */
     val backStack: List<NavKey>
+
+    /**
+     * Represents the key of the screen currently at the top of the [backStack].
+     */
     val currentScreen: NavKey
 
+    /**
+     * Renders the UI content corresponding to the current state of the navigation backstack.
+     *
+     * This function acts as the primary entry point for displaying screens, managing
+     * their lifecycle, and applying the appropriate transitions between destinations.
+     */
     @Composable
     fun Content()
 
+    /**
+     * Navigates to a new destination by adding the provided [navigationKey] to the backstack.
+     * The navigation only occurs if the current state allows navigation (e.g., the current screen is loaded).
+     *
+     * @param navigationKey The key representing the destination screen to navigate to.
+     */
     fun navigate(
         to: NavKey,
         options: NavigationOptions = NavigationOptions()
     )
 
+    /**
+     * Navigates one step back in the backstack if possible.
+     *
+     * @return `true` if a screen was successfully removed from the backstack,
+     * `false` if the backstack contains only the start destination or if navigation is currently disabled.
+     */
     fun navigateBack(
         to: NavKey? = null,
         options: NavigationOptions? = null
     ): Boolean
 
     companion object {
+
+        /**
+         * Creates and returns an instance of the [Navigator] with the specified starting destination
+         * and available navigation entries.
+         *
+         * @param startDestination The initial [NavKey] to be placed on the backstack.
+         * @param navigationEntries A collection of [NavigationEntry] objects that define the mapping
+         * between keys and their respective Composable screens.
+         * @return A new [Navigator] instance initialized with the provided configuration.
+         */
         fun createNavigator(
             startDestination: NavKey,
             navigationEntries: Collection<NavigationEntry>

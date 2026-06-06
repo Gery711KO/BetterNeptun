@@ -13,14 +13,12 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-fun LocalDateTime.Companion.now(): LocalDateTime {
-    return Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+fun LocalDateTime.Companion.now(timeZone: TimeZone = TimeZone.currentSystemDefault()): LocalDateTime {
+    return Clock.System.now().toLocalDateTime(timeZone)
 }
 
-fun LocalDate.Companion.now(
-    timeZone: TimeZone = TimeZone.currentSystemDefault()
-): LocalDate {
-    return Clock.System.now().toLocalDateTime(timeZone).date
+fun LocalDate.Companion.now(timeZone: TimeZone = TimeZone.currentSystemDefault()): LocalDate {
+    return LocalDateTime.now(timeZone).date
 }
 
 fun LocalDateTime.plus(duration: Duration): LocalDateTime {
@@ -29,6 +27,19 @@ fun LocalDateTime.plus(duration: Duration): LocalDateTime {
 
 fun LocalDateTime.minus(duration: Duration): LocalDateTime {
     return toInstant(TimeZone.UTC).minus(duration).toLocalDateTime(TimeZone.UTC)
+}
+
+fun LocalDateTime.isBefore(other: LocalDateTime): Boolean {
+    return toInstant(TimeZone.currentSystemDefault()) < other.toInstant(TimeZone.currentSystemDefault())
+}
+
+fun LocalDateTime.isAfter(other: LocalDateTime): Boolean {
+    return toInstant(TimeZone.currentSystemDefault()) > other.toInstant(TimeZone.currentSystemDefault())
+}
+
+fun LocalDateTime.diffEpochSeconds(other: LocalDateTime): Long {
+    return toInstant(TimeZone.UTC).epochSeconds
+        .minus(other.toInstant(TimeZone.UTC).epochSeconds)
 }
 
 fun LocalDateTime.getTimeLeft(): Int {
