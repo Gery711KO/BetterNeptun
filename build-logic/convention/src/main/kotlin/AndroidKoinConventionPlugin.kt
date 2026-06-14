@@ -16,6 +16,7 @@ class AndroidKoinConventionPlugin : Plugin<Project> {
             extensions.configure<KoinGradleExtension> {
                 compileSafety.set(true)
                 strictSafety.set(true)
+                userLogs.set(true)
             }
 
             dependencies {

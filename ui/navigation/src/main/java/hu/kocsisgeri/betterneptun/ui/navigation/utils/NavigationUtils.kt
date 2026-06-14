@@ -13,30 +13,6 @@ import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
 
 /**
- * Retrieves the current [SharedTransitionScope].
- *
- * This property provides a convenient way to access the scope required for defining
- * shared element transitions within Composable functions.
- */
-val sharedTransitionScope: SharedTransitionScope
-    @Composable get() = LocalSharedTransitionScope.current
-
-/**
- * Provides the current [SharedTransitionScope] to the composition tree.
- * This allows child composables to access the transition scope using the [sharedTransitionScope]
- * property without needing to pass it explicitly through the hierarchy.
- *
- * @param content The composable content that will have access to the provided scope.
- */
-@Composable
-fun SharedTransitionScope.ProvideSharedTransitionScope(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalSharedTransitionScope provides this,
-        content = content
-    )
-}
-
-/**
  * Checks if the [Scene]'s key matches the specified [destination] class type.
  *
  * @param T The type of the navigation key.
