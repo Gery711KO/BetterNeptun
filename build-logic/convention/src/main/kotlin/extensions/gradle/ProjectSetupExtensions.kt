@@ -16,7 +16,8 @@ internal fun Project.configureAndroidEarly(
     commonExtension: CommonExtension,
 ) {
     commonExtension.apply {
-        compileSdk = projectConfigs.compileSdk
+        compileSdk = projectConfigs.compileSdk.major
+        compileSdkMinor = projectConfigs.compileSdk.minor
 
         defaultConfig.minSdk = projectConfigs.minSdk
         defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

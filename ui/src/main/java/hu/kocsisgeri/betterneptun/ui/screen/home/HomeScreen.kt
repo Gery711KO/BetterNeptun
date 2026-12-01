@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -127,7 +126,7 @@ fun HomeScreen(
     )
 }
 
-@OptIn(ExperimentalMaterialApi::class, ExperimentalGridApi::class)
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 private fun HomeContent(
     studentData: StudentData?,
@@ -292,7 +291,6 @@ private fun SizeMeasurerScope.PermissionDisclaimerCard(
 }
 
 @Composable
-@OptIn(ExperimentalGridApi::class)
 private fun NavigationGrid(
     modifier: Modifier = Modifier,
     onNavigate: (NavKey) -> Unit

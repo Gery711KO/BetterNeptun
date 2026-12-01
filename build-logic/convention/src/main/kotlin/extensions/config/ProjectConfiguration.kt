@@ -8,6 +8,11 @@ data class ProjectConfiguration(
     val namespace: String,
     val minSdk: Int,
     val targetSdk: Int,
-    val compileSdk: Int,
+    val compileSdk: CompileSdkVersion,
     val javaVersion: JavaVersion,
+)
+
+data class CompileSdkVersion(
+    val major: Int,
+    val minor: Int,
 )

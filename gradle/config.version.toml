@@ -5,6 +5,7 @@ namespace = "hu.kocsisgeri.betterneptun"
 
 minSdk = "31"
 compileSdk = "37"
+compileSdkMinor = "2"
 targetSdk = "36"
 javaVersion = "11"
 
