@@ -37,7 +37,7 @@ class FeatureModule {
     fun messages() = navigationEntry<MessagesDestination> { MessagesScreen() }
 
     @Single @Qualifier(MessageDetailDestination::class)
-    fun messageDetail() = navigationEntry<MessageDetailDestination> { MessageDetailScreen(it.messageId) }
+    fun messageDetail() = navigationEntry<MessageDetailDestination> { MessageDetailScreen() }
 
     @Single @Qualifier(SemestersDestination::class)
     fun semesters() = navigationEntry<SemestersDestination> { SemestersScreen() }

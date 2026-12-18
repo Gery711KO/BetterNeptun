@@ -93,7 +93,7 @@ fun MessagesScreen(
         onRetryClick = viewModel::refresh,
         onLoadMore = viewModel::loadMore,
         onMessageClick = { message ->
-            navigator.navigateTo(MessageDetailDestination(message.id))
+            navigator.navigate(MessageDetailDestination(message.id))
         }
     )
 }

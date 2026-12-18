@@ -66,7 +66,7 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun TimetableScreen(
     initialId: Long? = null,
-    viewModel: TimetableViewModel = koinViewModel { parametersOf(initialId) },
+    viewModel: TimetableViewModel = koinViewModel(),
     navigator: Navigator = koinInject()
 ) {
     val viewMode by viewModel.viewMode.collectAsStateWithLifecycle()

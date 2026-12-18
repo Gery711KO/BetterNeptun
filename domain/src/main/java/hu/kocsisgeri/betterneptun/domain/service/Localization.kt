@@ -10,7 +10,6 @@ interface Localization {
      */
     val key: String
 
-
     /**
      * The arguments used for string formatting and placeholders.
      */

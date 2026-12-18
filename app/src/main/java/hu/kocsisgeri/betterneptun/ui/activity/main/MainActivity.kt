@@ -8,8 +8,10 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import hu.kocsisgeri.betterneptun.domain.model.ThemeMode
@@ -39,14 +41,6 @@ class MainActivity : AppCompatActivity() {
 
         permissionHandler.getPermissions(this).launchIn(lifecycleScope)
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.themeMode.collect {
-                    AppCompatDelegate.setDefaultNightMode(it.toAppCompatMode())
-                }
-            }
-        }
-
         enableEdgeToEdge()
         setContent {
             NonContentExtras()
@@ -64,17 +58,18 @@ class MainActivity : AppCompatActivity() {
     @Composable
     private fun MainContent() {
         val localizationProviderScope = rememberLocalizationProviderScope(localizationService)
+        val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
 
-        BetterNeptunTheme(darkTheme = isSystemInDarkTheme()) {
+        BetterNeptunTheme(
+            darkTheme = when (themeMode) {
+                ThemeMode.AUTO -> isSystemInDarkTheme()
+                ThemeMode.DARK -> true
+                ThemeMode.LIGHT -> false
+            }
+        ) {
             localizationProviderScope.ProvideLocalization {
                 navigator.Content()
             }
         }
-    }
-
-    private fun ThemeMode.toAppCompatMode() = when (this) {
-        ThemeMode.AUTO -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
-        ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
     }
 }

@@ -37,6 +37,7 @@ import hu.kocsisgeri.betterneptun.ui.R
 import hu.kocsisgeri.betterneptun.ui.core.theme.BetterNeptunTheme
 import hu.kocsisgeri.betterneptun.ui.core.theme.PreviewThemeProvider
 import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
+import hu.kocsisgeri.betterneptun.ui.navigation.options.NavigationOptions
 import kotlinx.coroutines.flow.filterNotNull
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -50,7 +51,12 @@ fun LoadingScreen(
 
     LaunchedEffect(Unit) {
         viewModel.nextDestination.filterNotNull().collect {
-            navigator.navigateToInclusive(it)
+            navigator.navigate(
+                to = it,
+                options = NavigationOptions(
+                    overrideBackStack = emptyList()
+                )
+            )
         }
     }
 

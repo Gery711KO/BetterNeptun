@@ -70,6 +70,7 @@ import hu.kocsisgeri.betterneptun.ui.core.theme.BetterNeptunTheme
 import hu.kocsisgeri.betterneptun.ui.core.theme.PreviewThemeProvider
 import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.HomeDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.options.NavigationOptions
 import hu.kocsisgeri.betterneptun.ui.screen.login.model.LoginState
 import hu.kocsisgeri.betterneptun.ui.screen.login.model.isLoading
 import org.koin.androidx.compose.koinViewModel
@@ -93,7 +94,10 @@ fun LoginScreen(
     LaunchedEffect(loginState) {
         when (val state = loginState) {
             is LoginState.Success -> {
-                navigator.navigateToInclusive(HomeDestination)
+                navigator.navigate(
+                    to = HomeDestination,
+                    options = NavigationOptions(overrideBackStack = emptyList())
+                )
             }
 
             is LoginState.Error -> {

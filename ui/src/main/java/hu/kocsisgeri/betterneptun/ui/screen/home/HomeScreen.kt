@@ -93,7 +93,6 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.hours
 
-@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
@@ -122,7 +121,7 @@ fun HomeScreen(
         onLaunchPermissionRequest = {
             launcher.launch(it)
         },
-        onNavigate = { navigator.navigateTo(it) }
+        onNavigate = { navigator.navigate(it) }
     )
 }
 

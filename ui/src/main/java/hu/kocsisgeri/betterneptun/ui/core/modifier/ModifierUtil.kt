@@ -26,7 +26,6 @@ fun Modifier.sharedBoundsAnimation(key: Any): Modifier = composed {
     }
 }
 
-
 fun Modifier.renderShared(): Modifier = composed {
     with(sharedTransitionScope) {
         renderInSharedTransitionScopeOverlay()

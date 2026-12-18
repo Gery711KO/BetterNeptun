@@ -54,8 +54,7 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun MessageDetailScreen(
-    messageId: String,
-    viewModel: MessageDetailViewModel = koinViewModel { parametersOf(messageId) },
+    viewModel: MessageDetailViewModel = koinViewModel(),
     navigator: Navigator = koinInject(),
 ) {
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -66,7 +65,6 @@ fun MessageDetailScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MessageDetailContent(
     message: Message?,

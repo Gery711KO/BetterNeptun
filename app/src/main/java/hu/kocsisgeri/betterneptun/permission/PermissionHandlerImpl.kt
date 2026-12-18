@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import org.koin.core.annotation.Singleton
+import timber.log.Timber
 
 @Singleton
 class PermissionHandlerImpl(
@@ -44,6 +45,11 @@ class PermissionHandlerImpl(
                 }
             )
         }.onEach {
+            Timber.tag("Permissions").d(
+                it.joinToString(separator = "\n") { data ->
+                    "${data.permission}=${data.permissionState}"
+                }
+            )
             _permissions.value = it
         }
 

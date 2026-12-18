@@ -1,15 +1,19 @@
 package hu.kocsisgeri.betterneptun.ui.screen.messages.detail
 
+import androidx.lifecycle.SavedStateHandle
 import hu.kocsisgeri.betterneptun.domain.usecase.messages.GetMessageDetailUseCase
 import hu.kocsisgeri.betterneptun.ui.core.ComposeViewModel
-import org.koin.core.annotation.InjectedParam
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.MessageDetailDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.utils.toNavKey
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class MessageDetailViewModel(
-    @InjectedParam messageId: String,
     getMessageDetailUseCase: GetMessageDetailUseCase,
+    savedStateHandle: SavedStateHandle,
 ) : ComposeViewModel() {
 
-    val message = getMessageDetailUseCase(messageId).stateWhileSubscribed(null)
+    private val args = savedStateHandle.toNavKey<MessageDetailDestination>()
+
+    val message = getMessageDetailUseCase(args.messageId).stateWhileSubscribed(null)
 }

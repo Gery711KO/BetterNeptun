@@ -1,5 +1,6 @@
 package hu.kocsisgeri.betterneptun.ui.screen.timetable
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import hu.kocsisgeri.betterneptun.common.utils.launchReportingErrors
 import hu.kocsisgeri.betterneptun.common.utils.minus
@@ -10,6 +11,8 @@ import hu.kocsisgeri.betterneptun.domain.usecase.timetable.AddLocalEventUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.timetable.DeleteLocalEventUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.timetable.GetEventsUseCase
 import hu.kocsisgeri.betterneptun.ui.core.ComposeViewModel
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.TimetableDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.utils.toNavKey
 import hu.kocsisgeri.betterneptun.ui.screen.timetable.model.ViewMode
 import hu.kocsisgeri.betterneptun.ui.screen.timetable.model.toComposeEvent
 import hu.kocsisgeri.betterneptun.ui.screen.timetable.weekdata.ui.event.WeekData
@@ -29,15 +32,17 @@ import kotlin.time.Duration.Companion.days
 
 @KoinViewModel
 class TimetableViewModel(
-    @InjectedParam defaultSelected: Long?,
     getEventsUseCase: GetEventsUseCase,
+    savedStateHandle: SavedStateHandle,
     private val addLocalEventsUseCase: AddLocalEventUseCase,
-    private val deleteLocalEventUseCase: DeleteLocalEventUseCase
+    private val deleteLocalEventUseCase: DeleteLocalEventUseCase,
 ) : ComposeViewModel() {
 
     private val events = getEventsUseCase()
 
-    private val currentSelected = MutableStateFlow(defaultSelected)
+    private val currentSelected = MutableStateFlow(
+        savedStateHandle.toNavKey<TimetableDestination>().selected
+    )
 
     private val _viewMode = MutableStateFlow(ViewMode.FULL_WEEK)
     val viewMode = _viewMode.stateWhileSubscribed()
