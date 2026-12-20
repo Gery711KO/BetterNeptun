@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import hu.kocsisgeri.betterneptun.common.utils.launchReportingErrors
 import hu.kocsisgeri.betterneptun.domain.model.ThemeMode
 import hu.kocsisgeri.betterneptun.domain.model.localization.Language
-import hu.kocsisgeri.betterneptun.domain.service.LocalizationService
+import hu.kocsisgeri.betterneptun.domain.localization.LocalizationService
 import hu.kocsisgeri.betterneptun.domain.usecase.auth.LogoutUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.settings.GetStoredNotificationDelayUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.settings.GetStoredThemeUseCase

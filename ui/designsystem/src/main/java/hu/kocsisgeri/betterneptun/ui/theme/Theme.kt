@@ -1,19 +1,12 @@
 package hu.kocsisgeri.betterneptun.ui.theme
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Color
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExperimentalLookaheadAnimationVisualDebugApi
-import androidx.compose.animation.LookaheadAnimationVisualDebugging
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -24,12 +17,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalWithComputedDefaultOf
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.tooling.preview.PreviewWrapperProvider
 import androidx.core.view.WindowCompat
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 internal val LocalSharedTransitionScope =
     compositionLocalWithComputedDefaultOf<SharedTransitionScope> {
@@ -171,31 +161,4 @@ fun SharedTransitionScope.ProvideSharedTransitionScope(content: @Composable () -
         LocalSharedTransitionScope provides this,
         content = content
     )
-}
-
-class PreviewThemeProvider : PreviewWrapperProvider {
-
-    @SuppressLint("DisallowLookaheadAnimationVisualDebug")
-    @OptIn(ExperimentalLookaheadAnimationVisualDebugApi::class)
-    @Composable
-    override fun Wrap(content: @Composable (() -> Unit)) {
-        AnimatedContent(true) { visible ->
-            if (visible) BetterNeptunTheme(
-                darkTheme = isSystemInDarkTheme(),
-                content = {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = BetterNeptunTheme.colorScheme.background,
-                        content = {
-                            CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-                                SharedTransitionLayout {
-                                    ProvideSharedTransitionScope(content)
-                                }
-                            }
-                        }
-                    )
-                }
-            )
-        }
-    }
 }

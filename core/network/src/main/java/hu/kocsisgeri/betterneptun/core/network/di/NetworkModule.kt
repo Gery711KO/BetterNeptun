@@ -7,7 +7,6 @@ import io.ktor.client.plugins.logging.Logger
 import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Named
-import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Single
 import timber.log.Timber
 
@@ -37,7 +36,7 @@ class NetworkModule {
     @Single
     @Named("MainClient")
     fun provideMainHttpClient(
-        @Provided tokenManager: TokenManager,
+        tokenManager: TokenManager,
         ktorLogger: Logger
     ) = HttpClient(OkHttp) {
         setupApiClient(ApiConstants.BASE_URL, ktorLogger)

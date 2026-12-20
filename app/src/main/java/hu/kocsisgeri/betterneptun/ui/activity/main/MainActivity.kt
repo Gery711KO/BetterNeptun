@@ -11,8 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.model.ThemeMode
-import hu.kocsisgeri.betterneptun.domain.service.LocalizationService
+import hu.kocsisgeri.betterneptun.domain.localization.Localizer
 import hu.kocsisgeri.betterneptun.localization.ProvideLocalization
 import hu.kocsisgeri.betterneptun.localization.rememberLocalizationProviderScope
 import hu.kocsisgeri.betterneptun.ui.core.permission.PermissionHandler
@@ -27,9 +28,11 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by inject()
     private val navigator: Navigator by inject()
+    private val errorBus: ErrorBus by inject()
+
     private val permissionHandler: PermissionHandler by inject()
 
-    private val localizationService: LocalizationService by inject()
+    private val localizer: Localizer by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -54,7 +57,7 @@ class MainActivity : AppCompatActivity() {
 
     @Composable
     private fun MainContent() {
-        val localizationProviderScope = rememberLocalizationProviderScope(localizationService)
+        val localizationProviderScope = rememberLocalizationProviderScope(localizer)
         val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
 
         BetterNeptunTheme(
@@ -65,7 +68,10 @@ class MainActivity : AppCompatActivity() {
             }
         ) {
             localizationProviderScope.ProvideLocalization {
-                ErrorHost {
+                ErrorHost(
+                    navigator = navigator,
+                    errorBus = errorBus
+                ) {
                     navigator.Content()
                 }
             }

@@ -6,11 +6,14 @@ import hu.kocsisgeri.betterneptun.domain.model.localization.Language
 import hu.kocsisgeri.betterneptun.domain.model.localization.LocalizationDictionary
 import hu.kocsisgeri.betterneptun.domain.repository.localization.LocalizationRepository
 import hu.kocsisgeri.betterneptun.domain.repository.settings.SettingsRepository
-import hu.kocsisgeri.betterneptun.domain.service.Localization
-import hu.kocsisgeri.betterneptun.domain.service.LocalizationService
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.LocalizationService
+import hu.kocsisgeri.betterneptun.domain.localization.Localizer
 import hu.kocsisgeri.betterneptun.localization.preview.PreviewLocalizationServiceImpl
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.update
 import org.koin.core.annotation.Singleton
 
 @Singleton
@@ -18,7 +21,7 @@ internal class LocalizationServiceImpl(
     context: Context,
     private val localizationRepository: LocalizationRepository,
     private val settingsRepository: SettingsRepository,
-): LocalizationService, Initializable {
+): LocalizationService, Localizer, Initializable {
 
     private val localDictionaries = PreviewLocalizationServiceImpl
         .loadLocalizationFromAssets(context)
@@ -35,6 +38,8 @@ internal class LocalizationServiceImpl(
 
     override val languages = MutableStateFlow(emptyList<Language>())
 
+    override val update = MutableStateFlow(0)
+
     override suspend fun initialize() : Boolean {
         val storedLanguage = settingsRepository.storedLanguage.firstOrNull()
         val availableLanguages = localizationRepository.getLanguages()
@@ -48,7 +53,9 @@ internal class LocalizationServiceImpl(
             changeLanguage(language)
         }
 
-        return currentDictionary.value.localizations.isNotEmpty()
+        return currentDictionary.value.localizations.isNotEmpty().also {
+            update.update { it + 1 }
+        }
     }
 
     override suspend fun changeLanguage(languageKey: String) {

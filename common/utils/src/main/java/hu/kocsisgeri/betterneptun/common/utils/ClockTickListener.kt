@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -36,7 +37,7 @@ fun clockTickFlow(tickType: TickType = TickType.MINUTE) = flow {
 
         val safeDelay = if (delayMillis <= 0) delayMillis else 1L
 
-        delay(safeDelay)
+        delay(safeDelay.milliseconds)
 
         emit(LocalDateTime.now())
     }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,8 +33,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.kocsisgeri.betterneptun.common.utils.now
@@ -45,27 +42,24 @@ import hu.kocsisgeri.betterneptun.domain.model.neptun.MessageDetail
 import hu.kocsisgeri.betterneptun.ui.designsystem.R
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.AvatarImage
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.HtmlText
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.isLandscape
 import hu.kocsisgeri.betterneptun.ui.theme.Armata
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
 import kotlinx.datetime.LocalDateTime
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 @Composable
 fun MessageDetailScreen(
     viewModel: MessageDetailViewModel = koinViewModel(),
-    navigator: Navigator = koinInject(),
+    onBack: () -> Unit,
 ) {
     val message by viewModel.message.collectAsStateWithLifecycle()
 
     MessageDetailContent(
         message = message,
         showTopBar = true,
-        onBackClick = { navigator.navigateBack() },
+        onBackClick = onBack,
     )
 }
 
@@ -208,8 +202,7 @@ fun DetailItem(avatar: Avatar, value: String) {
     }
 }
 
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 fun MessageDetailContentPreview() {
     MessageDetailContent(

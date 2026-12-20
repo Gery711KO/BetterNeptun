@@ -1,4 +1,4 @@
-package hu.kocsisgeri.betterneptun.domain.service
+package hu.kocsisgeri.betterneptun.domain.localization
 
 /**
  * Represents a localizable string resource.

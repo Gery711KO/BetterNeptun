@@ -112,13 +112,6 @@ class SemestersViewModel(
                             )
                         )
                     }
-                    results.any { it is ApiResult.Error } -> {
-                        results.filterIsInstance<ApiResult.Error>().first().let {
-                            errorBus.send(
-                                ErrorContent.Snackbar(LocalizationKey.ERROR_INITIALIZATION_TITLE)
-                            )
-                        }
-                    }
                     else -> {
                         // NO-OP
                     }

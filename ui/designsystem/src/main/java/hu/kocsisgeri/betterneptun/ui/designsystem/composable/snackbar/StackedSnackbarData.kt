@@ -9,7 +9,7 @@ import com.astro.stockopname.view.fragment.sync.snackbaricon.IcError
 import com.astro.stockopname.view.fragment.sync.snackbaricon.IcInfo
 import com.astro.stockopname.view.fragment.sync.snackbaricon.IcSuccess
 import com.astro.stockopname.view.fragment.sync.snackbaricon.IcWarning
-import hu.kocsisgeri.betterneptun.domain.service.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
 
 @Stable
 internal sealed class StackedSnackbarData(val showDuration: StackedSnackbarDuration) {

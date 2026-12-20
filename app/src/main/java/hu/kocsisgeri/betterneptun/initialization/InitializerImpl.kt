@@ -43,7 +43,6 @@ internal class InitializerImpl(
                             title = LocalizationKey.ERROR_INITIALIZATION_TITLE,
                             description = LocalizationKey.ERROR_FETCH_DESCRIPTION,
                             primaryAction = retryAction(),
-                            inclusive = true,
                         )
                     )
                 }
@@ -62,7 +61,6 @@ internal class InitializerImpl(
                                         description = LocalizationKey.ERROR_SERVER_DESCRIPTION,
                                         primaryAction = retryAction(),
                                         graphic = ErrorGraphic.Server,
-                                        inclusive = true,
                                     )
                                 )
                             }
@@ -74,7 +72,6 @@ internal class InitializerImpl(
                                 title = LocalizationKey.ERROR_NETWORK_TITLE,
                                 description = LocalizationKey.ERROR_NETWORK_DESCRIPTION,
                                 primaryAction = retryAction(),
-                                inclusive = true,
                             )
                         )
                     }

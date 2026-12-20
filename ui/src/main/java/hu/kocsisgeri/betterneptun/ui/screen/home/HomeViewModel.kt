@@ -6,12 +6,13 @@ import hu.kocsisgeri.betterneptun.common.utils.getTimeLeft
 import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
 import hu.kocsisgeri.betterneptun.domain.model.UiResult
-import hu.kocsisgeri.betterneptun.domain.service.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
 import hu.kocsisgeri.betterneptun.domain.usecase.home.FetchUnreadMessagesUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.home.GetCurrentCoursesUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.home.GetNextCourseUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.home.GetStudentDataUseCase
 import hu.kocsisgeri.betterneptun.ui.core.ErrorHandlingComposeViewModel
+import hu.kocsisgeri.betterneptun.ui.core.permission.PermissionHandler
 import hu.kocsisgeri.betterneptun.ui.screen.home.model.CurrentCourseDetail
 import hu.kocsisgeri.betterneptun.ui.screen.home.model.NextCourseDetail
 import hu.kocsisgeri.betterneptun.ui.screen.home.model.getTimeUntil
@@ -24,6 +25,7 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class HomeViewModel(
+    val permissionHandler: PermissionHandler,
     private val fetchUnreadMessagesUseCase: FetchUnreadMessagesUseCase,
     getCurrentCoursesUseCase: GetCurrentCoursesUseCase,
     getNextCourseUseCase: GetNextCourseUseCase,

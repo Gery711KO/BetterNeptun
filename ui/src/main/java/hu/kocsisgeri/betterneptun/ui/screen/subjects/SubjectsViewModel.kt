@@ -35,7 +35,7 @@ class SubjectsViewModel(
 
     private val termFilterItems = getTermsUseCase(
         onNavigateBackToHome = {
-            navigator.navigateBack(to = HomeDestination)
+            navigator.pop(toScreen = HomeDestination)
         },
         mapTerm = { term ->
             SubjectsScreenUiModel.FilterItem(

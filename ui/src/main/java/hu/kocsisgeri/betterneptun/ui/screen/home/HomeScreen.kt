@@ -60,8 +60,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import hu.kocsisgeri.betterneptun.common.utils.now
@@ -72,7 +70,6 @@ import hu.kocsisgeri.betterneptun.domain.model.neptun.Avatar
 import hu.kocsisgeri.betterneptun.domain.model.neptun.StudentData
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.localization.localized
-import hu.kocsisgeri.betterneptun.ui.core.permission.PermissionHandler
 import hu.kocsisgeri.betterneptun.ui.core.permission.model.PermissionData
 import hu.kocsisgeri.betterneptun.ui.core.permission.model.PermissionDisclaimer
 import hu.kocsisgeri.betterneptun.ui.core.permission.rememberPermissionLauncher
@@ -80,7 +77,6 @@ import hu.kocsisgeri.betterneptun.ui.designsystem.R
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.AvatarImage
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.measure.SizeMeasurer
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.measure.SizeMeasurerScope
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.MessagesDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.SemestersDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.SettingsDestination
@@ -90,20 +86,18 @@ import hu.kocsisgeri.betterneptun.ui.navigation.modifier.isLandscape
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.sharedBoundsAnimation
 import hu.kocsisgeri.betterneptun.ui.screen.home.model.CurrentCourseDetail
 import hu.kocsisgeri.betterneptun.ui.screen.home.model.NextCourseDetail
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
 import kotlinx.datetime.LocalDateTime
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import kotlin.time.Duration.Companion.hours
 
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
-    navigator: Navigator = koinInject(),
+    onNavigate: (NavKey) -> Unit,
 ) {
-    val permissionHandler: PermissionHandler = koinInject()
-    val launcher = rememberPermissionLauncher(permissionHandler)
+    val launcher = rememberPermissionLauncher(viewModel.permissionHandler)
 
     val studentData by viewModel.studentData.collectAsStateWithLifecycle()
     val unreadMessages by viewModel.unreadMessages.collectAsStateWithLifecycle()
@@ -112,7 +106,7 @@ fun HomeScreen(
     val nextCourseState by viewModel.nextCourse.collectAsStateWithLifecycle()
     val refreshProgress by viewModel.refreshProgress.collectAsState(initial = null)
 
-    val permissions by permissionHandler.permissions.collectAsStateWithLifecycle()
+    val permissions by viewModel.permissionHandler.permissions.collectAsStateWithLifecycle()
 
     HomeContent(
         studentData = studentData,
@@ -126,9 +120,9 @@ fun HomeScreen(
             launcher.launch(it)
         },
         onDismissPermissionRequest = {
-            permissionHandler.dismissPermission(it)
+            viewModel.permissionHandler.dismissPermission(it)
         },
-        onNavigate = { navigator.navigate(it) }
+        onNavigate = onNavigate
     )
 }
 
@@ -966,18 +960,7 @@ private fun HomeScreenPreviewContent() {
     )
 }
 
-@Preview(
-    name = "Phone - Landscape",
-    device = "spec:width=411dp,height=891dp,orientation=landscape,dpi=420",
-)
-@PreviewWrapper(PreviewThemeProvider::class)
-@Composable
-fun HomeScreenLandscapePreview() {
-    HomeScreenPreviewContent()
-}
-
-@Preview
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 fun HomeScreenPreview() {
     HomeScreenPreviewContent()

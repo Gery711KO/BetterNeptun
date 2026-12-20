@@ -30,11 +30,6 @@ interface ErrorBus {
     fun setErrorContent(errorContent: ErrorContent.FullScreen)
 
     /**
-     * Clears all pending errors and resets the replay cache.
-     */
-    fun clearPendingErrors()
-
-    /**
      * Intercepts emissions from a flow and registers error emissions to the error bus.
      */
     fun <T> Flow<T>.registerToGeneralErrors(

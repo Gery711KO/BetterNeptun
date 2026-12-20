@@ -69,7 +69,7 @@ import hu.kocsisgeri.betterneptun.common.utils.formatTimePickerDate
 import hu.kocsisgeri.betterneptun.common.utils.now
 import hu.kocsisgeri.betterneptun.common.utils.plus
 import hu.kocsisgeri.betterneptun.domain.model.neptun.CalendarItem
-import hu.kocsisgeri.betterneptun.domain.service.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
 import hu.kocsisgeri.betterneptun.localization.LocalLocalizer
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.localization.localized

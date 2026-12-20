@@ -7,7 +7,7 @@ import hu.kocsisgeri.betterneptun.domain.error.model.ErrorGraphic
 import hu.kocsisgeri.betterneptun.domain.model.ApiResult
 import hu.kocsisgeri.betterneptun.domain.model.UiResult
 import hu.kocsisgeri.betterneptun.domain.model.mapToUiResult
-import hu.kocsisgeri.betterneptun.domain.service.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -109,7 +109,6 @@ abstract class ErrorHandlingComposeViewModel(
         primaryAction: ErrorAction,
         graphic: ErrorGraphic = ErrorGraphic.Generic,
         secondaryAction: ErrorAction? = null,
-        inclusive: Boolean = false,
     ) = with(errorBus) {
         registerToGeneralErrors { result ->
             when (result) {
@@ -119,7 +118,6 @@ abstract class ErrorHandlingComposeViewModel(
                     description = description,
                     primaryAction = primaryAction,
                     secondaryAction = secondaryAction,
-                    inclusive = inclusive
                 )
 
                 else -> null

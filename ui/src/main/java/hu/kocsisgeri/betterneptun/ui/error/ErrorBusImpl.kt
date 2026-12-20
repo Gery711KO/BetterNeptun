@@ -11,6 +11,7 @@ import org.koin.core.annotation.Single
 class ErrorBusImpl : ErrorBus {
 
     override val errorEvents = MutableSharedFlow<ErrorContent>(
+        replay = 1,
         extraBufferCapacity = 64
     )
 
@@ -33,10 +34,5 @@ class ErrorBusImpl : ErrorBus {
 
     override fun setErrorContent(errorContent: ErrorContent.FullScreen) {
         this.errorContent.tryEmit(errorContent)
-    }
-
-    override fun clearPendingErrors() {
-        errorEvents.resetReplayCache()
-        errorContent.resetReplayCache()
     }
 }

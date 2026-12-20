@@ -7,8 +7,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import hu.kocsisgeri.betterneptun.domain.service.Localization
-import hu.kocsisgeri.betterneptun.domain.service.LocalizationService
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.LocalizationService
+import hu.kocsisgeri.betterneptun.domain.localization.Localizer
 import hu.kocsisgeri.betterneptun.localization.preview.PreviewLocalizationServiceImpl
 import hu.kocsisgeri.betterneptun.localization.service.LocalizationProviderScope
 
@@ -19,7 +20,7 @@ import hu.kocsisgeri.betterneptun.localization.service.LocalizationProviderScope
  * Defaults to preview provider [LocalizationService] when no explicit value is provided.
  */
 val LocalLocalizer =
-    compositionLocalWithComputedDefaultOf<LocalizationService> {
+    compositionLocalWithComputedDefaultOf<Localizer> {
         PreviewLocalizationServiceImpl(LocalContext.currentValue)
     }
 
@@ -35,9 +36,9 @@ val LocalLocalizer =
 @Composable
 fun Localization.localized(): String {
     val localizer = LocalLocalizer.current
-    val languages by localizer.languages.collectAsStateWithLifecycle()
+    val update by localizer.update.collectAsStateWithLifecycle()
 
-    return remember(this, languages) {
+    return remember(this, update) {
         localizer.localized(this)
     }
 }
@@ -54,25 +55,25 @@ fun Localization.localized(): String {
 @Composable
 fun localized(key: String, vararg args: String): String {
     val localizer = LocalLocalizer.current
-    val languages by localizer.languages.collectAsStateWithLifecycle()
+    val update by localizer.update.collectAsStateWithLifecycle()
 
-    return remember(key, languages) {
+    return remember(key, update) {
         localizer.localized(Localization.fromString(key, *args))
     }
 }
 
 /**
- * Creates and remembers a [LocalizationProviderScope] for a given [LocalizationService].
+ * Creates and remembers a [LocalizationProviderScope] for a given [Localizer].
  *
  * This function ensures that the localization scope is preserved across recompositions
- * as long as the provided [LocalizationService] instance remains the same.
+ * as long as the provided [Localizer] instance remains the same.
  *
  * @param localization The [LocalizationService] to be wrapped within the scope.
  * @return A remembered [LocalizationProviderScope] instance.
  */
 @Composable
 fun rememberLocalizationProviderScope(
-    localization: LocalizationService,
+    localization: Localizer,
 ): LocalizationProviderScope = remember(localization) {
     LocalizationProviderScope(localization)
 }

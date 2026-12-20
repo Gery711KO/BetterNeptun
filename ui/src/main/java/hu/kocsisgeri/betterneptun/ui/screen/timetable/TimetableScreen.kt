@@ -31,15 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.kocsisgeri.betterneptun.common.utils.now
 import hu.kocsisgeri.betterneptun.domain.model.neptun.CalendarItem
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.localization.localized
 import hu.kocsisgeri.betterneptun.ui.designsystem.R
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.isLandscape
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.sharedBoundsAnimation
 import hu.kocsisgeri.betterneptun.ui.screen.timetable.dialog.AddEventDialog
@@ -52,8 +49,8 @@ import hu.kocsisgeri.betterneptun.ui.screen.timetable.weekdata.ui.config.EventCo
 import hu.kocsisgeri.betterneptun.ui.screen.timetable.weekdata.ui.config.WeekViewConfig
 import hu.kocsisgeri.betterneptun.ui.screen.timetable.weekdata.ui.event.WeekData
 import hu.kocsisgeri.betterneptun.ui.screen.timetable.weekdata.ui.event.WeekViewActions
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateRange
@@ -62,14 +59,12 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.nextOrSame
 import kotlinx.datetime.previousOrSame
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
-import org.koin.core.parameter.parametersOf
 
 @Composable
 fun TimetableScreen(
     initialId: Long? = null,
     viewModel: TimetableViewModel = koinViewModel(),
-    navigator: Navigator = koinInject()
+    onBack: () -> Unit,
 ) {
     val viewMode = viewModel.viewMode
     val currentSelectedEvent by viewModel.selectedEvent.collectAsStateWithLifecycle()
@@ -80,7 +75,7 @@ fun TimetableScreen(
         } ?: LocalizationKey.HOME_MENU_TIMETABLE,
         viewMode = viewMode,
         currentSelectedEvent = currentSelectedEvent,
-        onNavigateBack = navigator::navigateBack,
+        onNavigateBack = onBack,
         onViewModeChange = viewModel::setViewMode,
         onEventClick = viewModel::selectEvent,
         onDismissDetail = viewModel::clearSelectedEvent,
@@ -209,7 +204,6 @@ fun TimetableContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeTableScreenTopBar(
     viewMode: ViewMode,
@@ -264,15 +258,13 @@ private fun TimeTableScreenTopBar(
     )
 }
 
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 private fun TimetableWeekPreview() {
     TimetablePreviewContent(viewMode = ViewMode.WEEK)
 }
 
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 private fun TimetableDayPreview() {
     TimetablePreviewContent(viewMode = ViewMode.DAY)

@@ -1,6 +1,6 @@
 package hu.kocsisgeri.betterneptun.domain.error.model
 
-import hu.kocsisgeri.betterneptun.domain.service.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
 
 sealed interface ErrorAction {
 
@@ -9,7 +9,7 @@ sealed interface ErrorAction {
     data class Retry(
         override val label: Localization,
         val onRetrySuccess: Navigate.Destination,
-        val onRetry: (suspend () -> Boolean)? = null
+        val onRetry: suspend () -> Boolean
     ) : ErrorAction
 
     data class Navigate(

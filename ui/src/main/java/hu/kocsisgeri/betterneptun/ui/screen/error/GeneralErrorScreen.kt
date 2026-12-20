@@ -29,14 +29,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -44,21 +43,39 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorAction
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorGraphic
-import hu.kocsisgeri.betterneptun.domain.service.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
 import hu.kocsisgeri.betterneptun.localization.localized
 import hu.kocsisgeri.betterneptun.ui.designsystem.R
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.LoadingLottie
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme.dimens
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme.typography
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun GeneralErrorScreen(
-    viewModel: GeneralErrorViewModel = koinViewModel()
+    viewModel: GeneralErrorViewModel = koinViewModel(),
+    onBack: () -> Unit,
+    onRetryAppStart: () -> Unit,
+    onSetStartDestinationToHome: () -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val content by viewModel.latestErrorContent.collectAsStateWithLifecycle()
+
+    LifecycleStartEffect(Unit) {
+        scope.launch {
+            viewModel.errorNavigation.collect { destination ->
+                when (destination) {
+                    ErrorAction.Navigate.Destination.Back -> onBack()
+                    ErrorAction.Navigate.Destination.Loading -> onRetryAppStart()
+                    ErrorAction.Navigate.Destination.Home -> onSetStartDestinationToHome()
+                }
+            }
+        }
+        onStopOrDispose {  }
+    }
 
     BackHandler {
         // Keep user on error screen.
@@ -236,16 +253,7 @@ private fun ErrorScreenContent(
     }
 }
 
-@PreviewWrapper(PreviewThemeProvider::class)
-@PreviewLightDark
-@Preview(
-    name = "Phone - Landscape",
-    device = "spec:width=411dp,height=891dp,orientation=landscape,dpi=420",
-)
-@Preview(
-    name = "Tablet",
-    device = "spec:width=1280dp,height=800dp,dpi=240",
-)
+@BetterNeptunPreview
 @Composable
 private fun GeneralErrorScreenPreview() {
     ErrorScreenContent(

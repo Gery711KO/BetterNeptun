@@ -1,7 +1,6 @@
 package hu.kocsisgeri.betterneptun.ui.navigation.modifier
 
 import android.content.res.Configuration
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -14,7 +13,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import hu.kocsisgeri.betterneptun.ui.theme.sharedTransitionScope
 
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun Modifier.sharedBoundsAnimation(key: Any): Modifier = composed {
     with(sharedTransitionScope) {
@@ -25,12 +23,6 @@ fun Modifier.sharedBoundsAnimation(key: Any): Modifier = composed {
             enter = fadeIn(tween(400)),
             exit = fadeOut(tween(200))
         )
-    }
-}
-
-fun Modifier.renderShared(): Modifier = composed {
-    with(sharedTransitionScope) {
-        renderInSharedTransitionScopeOverlay()
     }
 }
 

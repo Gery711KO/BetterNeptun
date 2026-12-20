@@ -1,10 +1,8 @@
 package hu.kocsisgeri.betterneptun.domain.error.model
 
-import hu.kocsisgeri.betterneptun.domain.service.Localization
+import hu.kocsisgeri.betterneptun.domain.localization.Localization
 
 sealed interface ErrorContent {
-
-    companion object {}
 
     data class FullScreen(
         val graphic: ErrorGraphic = ErrorGraphic.Generic,
@@ -12,7 +10,6 @@ sealed interface ErrorContent {
         val description: Localization,
         val primaryAction: ErrorAction,
         val secondaryAction: ErrorAction? = null,
-        val inclusive: Boolean = false,
     ) : ErrorContent
 
     data class PopUp(
@@ -22,4 +19,6 @@ sealed interface ErrorContent {
     ) : ErrorContent
 
     data class Snackbar(val text: Localization) : ErrorContent
+
+    companion object
 }

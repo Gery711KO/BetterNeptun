@@ -42,7 +42,7 @@ val generateLocalizationKeys = tasks.register("generateLocalizationKeys") {
         val enumBuilder = StringBuilder()
         enumBuilder.appendLine("package hu.kocsisgeri.betterneptun.localization")
         enumBuilder.appendLine()
-        enumBuilder.appendLine("import hu.kocsisgeri.betterneptun.domain.service.Localization")
+        enumBuilder.appendLine("import hu.kocsisgeri.betterneptun.domain.localization.Localization")
         enumBuilder.appendLine()
         enumBuilder.appendLine("interface LocalizationKey : Localization {")
         enumBuilder.appendLine()

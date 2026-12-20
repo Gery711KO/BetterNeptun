@@ -1,6 +1,7 @@
 package hu.kocsisgeri.betterneptun.ui.screen.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,27 +39,23 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.kocsisgeri.betterneptun.domain.model.ThemeMode
 import hu.kocsisgeri.betterneptun.domain.model.localization.Language
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.localization.localized
 import hu.kocsisgeri.betterneptun.ui.BuildConfig
-import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.isLandscape
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.sharedBoundsAnimation
 import hu.kocsisgeri.betterneptun.ui.screen.settings.model.SettingsRadioOption
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
-    navigator: Navigator = koinInject(),
+    onBack: () -> Unit
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val languages by viewModel.languages.collectAsStateWithLifecycle()
@@ -72,11 +69,10 @@ fun SettingsScreen(
         onNotificationDelayChange = viewModel::saveNotificationDelay,
         onLanguageChange = viewModel::changeLanguage,
         onLogout = viewModel::logout,
-        onBackClick = navigator::navigateBack
+        onBackClick = onBack
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsContent(
     themeMode: ThemeMode,
@@ -143,7 +139,7 @@ private fun SettingsScreenTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onBackClick: () -> Unit
 ) {
-    if(isLandscape()) TopAppBar(
+    if (isLandscape()) TopAppBar(
         title = { TopBarTitle() },
         navigationIcon = { TopBarNavigationIcon(onBackClick) },
         scrollBehavior = scrollBehavior,
@@ -283,7 +279,10 @@ fun SettingsSectionLabel(label: String) {
         style = BetterNeptunTheme.typography.bodyMedium,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = BetterNeptunTheme.dimens.paddingExtraLarge, bottom = BetterNeptunTheme.dimens.paddingSmall),
+            .padding(
+                top = BetterNeptunTheme.dimens.paddingExtraLarge,
+                bottom = BetterNeptunTheme.dimens.paddingSmall
+            ),
         color = BetterNeptunTheme.colorScheme.onBackground
     )
 }
@@ -318,7 +317,10 @@ fun RadioOption(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = BetterNeptunTheme.dimens.paddingExtraLarge, vertical = BetterNeptunTheme.dimens.itemSpacing),
+            .padding(
+                horizontal = BetterNeptunTheme.dimens.paddingExtraLarge,
+                vertical = BetterNeptunTheme.dimens.itemSpacing
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -396,18 +398,23 @@ fun LogoutButton(onClick: () -> Unit) {
     }
 }
 
-@Preview
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
-fun SettingsPreviewLight() {
+fun SettingsPreview() {
     SettingsContent(
-        themeMode = ThemeMode.AUTO,
+        themeMode = if (isSystemInDarkTheme()) {
+            ThemeMode.DARK
+        } else {
+            ThemeMode.LIGHT
+        },
         languages = listOf(
-            Language.DEFAULT,
+            Language.DEFAULT.copy(
+                isSelected = false
+            ),
             Language(
                 key = "en",
                 localizationKey = LocalizationKey.LANGUAGE_EN.key,
-                isSelected = false,
+                isSelected = true,
                 isDefault = false
             )
         ),
@@ -420,12 +427,11 @@ fun SettingsPreviewLight() {
     )
 }
 
-@Preview
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
-fun SettingsPreviewDark() {
+fun SettingsPreviewHungarian() {
     SettingsContent(
-        themeMode = ThemeMode.DARK,
+        themeMode = ThemeMode.AUTO,
         languages = listOf(
             Language.DEFAULT,
             Language(

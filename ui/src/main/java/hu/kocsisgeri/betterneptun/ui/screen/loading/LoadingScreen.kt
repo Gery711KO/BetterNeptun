@@ -19,34 +19,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import hu.kocsisgeri.betterneptun.domain.initializable.Initializer
 import hu.kocsisgeri.betterneptun.ui.designsystem.R
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
-import hu.kocsisgeri.betterneptun.ui.navigation.options.NavigationOptions
 import kotlinx.coroutines.flow.filterNotNull
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 @Composable
 fun LoadingScreen(
     viewModel: LoadingViewModel = koinViewModel(),
-    navigator: Navigator = koinInject(),
+    onSetStartDestination: (NavKey) -> Unit,
 ) {
     val initializerState by viewModel.initializationState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.nextDestination.filterNotNull().collect {
-            navigator.navigate(
-                to = it,
-                options = NavigationOptions(
-                    overrideBackStack = emptyList()
-                )
-            )
+            onSetStartDestination(it)
         }
     }
 
@@ -95,8 +86,7 @@ private fun SplashLogo() {
     )
 }
 
-@Preview
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 private fun IdlePreview() {
     LoadingScreenContent(
@@ -104,8 +94,7 @@ private fun IdlePreview() {
     )
 }
 
-@Preview
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 private fun InitializingPreview() {
     LoadingScreenContent(
@@ -114,8 +103,7 @@ private fun InitializingPreview() {
 }
 
 
-@Preview
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 private fun InitializedPreview() {
     LoadingScreenContent(

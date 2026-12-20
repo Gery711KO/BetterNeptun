@@ -1,7 +1,16 @@
 package hu.kocsisgeri.betterneptun.ui.di
 
-import hu.kocsisgeri.betterneptun.ui.navigation.destination.*
-import hu.kocsisgeri.betterneptun.ui.navigation.registry.navigationEntry
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.GeneralErrorDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.HomeDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoadingDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoginDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.MessageDetailDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.MessagesDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.SemestersDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.SettingsDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.SubjectsDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.TimetableDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.registry.navEntryInstaller
 import hu.kocsisgeri.betterneptun.ui.screen.error.GeneralErrorScreen
 import hu.kocsisgeri.betterneptun.ui.screen.home.HomeScreen
 import hu.kocsisgeri.betterneptun.ui.screen.loading.LoadingScreen
@@ -20,39 +29,97 @@ import org.koin.core.annotation.Single
 /**
  * Dynamic destination provider approach.
  *
- * Creating a [navigationEntry] implementation will register the entry as a navigation destination.
+ * Creating a [navEntryInstaller] implementation will register the entry as a navigation destination.
  */
 @Module
 @Configuration
 class FeatureModule {
 
-    @Single @Qualifier(HomeDestination::class)
-    fun home() = navigationEntry<HomeDestination> { HomeScreen() }
+    @Single
+    @Qualifier(HomeDestination::class)
+    fun home() = navEntryInstaller<HomeDestination> {
+        HomeScreen(
+            onNavigate = { screen -> push(screen) },
+        )
+    }
 
-    @Single @Qualifier(LoadingDestination::class)
-    fun loading() = navigationEntry<LoadingDestination> { LoadingScreen() }
+    @Single
+    @Qualifier(LoadingDestination::class)
+    fun loading() = navEntryInstaller<LoadingDestination> {
+        LoadingScreen(
+            onSetStartDestination = { destination ->
+                resetTo(destination)
+            },
+        )
+    }
 
-    @Single @Qualifier(LoginDestination::class)
-    fun login() = navigationEntry<LoginDestination> { LoginScreen() }
+    @Single
+    @Qualifier(LoginDestination::class)
+    fun login() = navEntryInstaller<LoginDestination> {
+        LoginScreen(
+            onSetStartToHome = { resetTo(HomeDestination) },
+        )
+    }
 
-    @Single @Qualifier(MessagesDestination::class)
-    fun messages() = navigationEntry<MessagesDestination> { MessagesScreen() }
+    @Single
+    @Qualifier(MessagesDestination::class)
+    fun messages() = navEntryInstaller<MessagesDestination> {
+        MessagesScreen(
+            onBack = { pop() },
+            onMessageClick = { message ->
+                push(MessageDetailDestination(message.id))
+            },
+        )
+    }
 
-    @Single @Qualifier(MessageDetailDestination::class)
-    fun messageDetail() = navigationEntry<MessageDetailDestination> { MessageDetailScreen() }
+    @Single
+    @Qualifier(MessageDetailDestination::class)
+    fun messageDetail() = navEntryInstaller<MessageDetailDestination> {
+        MessageDetailScreen(
+            onBack = { pop() },
+        )
+    }
 
-    @Single @Qualifier(SemestersDestination::class)
-    fun semesters() = navigationEntry<SemestersDestination> { SemestersScreen() }
+    @Single
+    @Qualifier(SemestersDestination::class)
+    fun semesters() = navEntryInstaller<SemestersDestination> {
+        SemestersScreen(
+            onBack = { pop() },
+        )
+    }
 
-    @Single @Qualifier(SettingsDestination::class)
-    fun settings() = navigationEntry<SettingsDestination> { SettingsScreen() }
+    @Single
+    @Qualifier(SettingsDestination::class)
+    fun settings() = navEntryInstaller<SettingsDestination> {
+        SettingsScreen(
+            onBack = { pop() },
+        )
+    }
 
-    @Single @Qualifier(SubjectsDestination::class)
-    fun subjects() = navigationEntry<SubjectsDestination> { SubjectsScreen() }
+    @Single
+    @Qualifier(SubjectsDestination::class)
+    fun subjects() = navEntryInstaller<SubjectsDestination> {
+        SubjectsScreen(
+            onBack = { pop() },
+        )
+    }
 
-    @Single @Qualifier(TimetableDestination::class)
-    fun timetable() = navigationEntry<TimetableDestination> { TimetableScreen(it.selected) }
+    @Single
+    @Qualifier(TimetableDestination::class)
+    fun timetable() = navEntryInstaller<TimetableDestination> {
+        TimetableScreen(
+            initialId = it.selected,
+            onBack = { pop() },
+        )
+    }
 
-    @Single @Qualifier(GeneralErrorDestination::class)
-    fun generalError() = navigationEntry<GeneralErrorDestination> { GeneralErrorScreen() }
+    @Single
+    @Qualifier(GeneralErrorDestination::class)
+    fun generalError() = navEntryInstaller<GeneralErrorDestination> {
+        GeneralErrorScreen(
+            onBack = { pop() },
+            onRetryAppStart = { resetTo(LoadingDestination) },
+            onSetStartDestinationToHome = { resetTo(HomeDestination) }
+        )
+    }
 }

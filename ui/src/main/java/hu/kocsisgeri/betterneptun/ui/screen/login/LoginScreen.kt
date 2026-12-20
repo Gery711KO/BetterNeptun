@@ -59,27 +59,21 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.localization.localized
 import hu.kocsisgeri.betterneptun.ui.designsystem.R
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
-import hu.kocsisgeri.betterneptun.ui.navigation.destination.HomeDestination
-import hu.kocsisgeri.betterneptun.ui.navigation.options.NavigationOptions
+import hu.kocsisgeri.betterneptun.ui.navigation.modifier.isLandscape
 import hu.kocsisgeri.betterneptun.ui.screen.login.model.LoginState
 import hu.kocsisgeri.betterneptun.ui.screen.login.model.isLoading
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel = koinViewModel(),
-    navigator: Navigator = koinInject(),
+    onSetStartToHome: () -> Unit,
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -95,13 +89,7 @@ fun LoginScreen(
 
     LaunchedEffect(loginState) {
         when (val state = loginState) {
-            is LoginState.Success -> {
-                navigator.navigate(
-                    to = HomeDestination,
-                    options = NavigationOptions(overrideBackStack = emptyList())
-                )
-            }
-
+            is LoginState.Success -> { onSetStartToHome() }
             is LoginState.Error -> {
                 Toast.makeText(context, state.errorMessage, Toast.LENGTH_LONG).show()
                 viewModel.setIdle()
@@ -418,12 +406,11 @@ private fun LoginSubmitButton(
     }
 }
 
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 fun LoginContentPreview() {
     LoginContent(
-        isLandscape = false,
+        isLandscape = isLandscape(),
         isButtonEnabled = true,
         isLoading = false,
         onLoginClick = {},
@@ -433,30 +420,11 @@ fun LoginContentPreview() {
     )
 }
 
-@Preview(
-    name = "Phone - Landscape",
-    device = "spec:width=411dp,height=891dp,orientation=landscape,dpi=420",
-)
-@PreviewWrapper(PreviewThemeProvider::class)
-@Composable
-fun LoginContentLandscapePreview() {
-    LoginContent(
-        isLandscape = true,
-        isButtonEnabled = true,
-        isLoading = false,
-        onLoginClick = {},
-        onNeptunCodeChange = {},
-        onPasswordChange = {},
-        onKeepMeLoggedInChange = {}
-    )
-}
-
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 fun LoginContentLoadingPreview() {
     LoginContent(
-        isLandscape = false,
+        isLandscape = isLandscape(),
         isButtonEnabled = false,
         isLoading = true,
         onLoginClick = {},

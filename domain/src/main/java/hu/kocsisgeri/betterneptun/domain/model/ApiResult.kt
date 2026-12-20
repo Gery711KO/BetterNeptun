@@ -8,27 +8,28 @@ sealed class ApiResult<out T : Any> {
 
 interface UiResult<out T : Any> {
     data object Loading : UiResult<Nothing>
+    data object Error : UiResult<Nothing>
     data class Success<out T : Any>(val data: T) : UiResult<T>
 }
 
-fun <T: Any> UiResult<T>.onSuccess(
+fun <T : Any> UiResult<T>.onSuccess(
     data: (T) -> Unit,
 ) = this.also {
-    when(this) {
+    when (this) {
         is UiResult.Success -> data(this.data)
     }
 }
 
-fun <T: Any> UiResult<T>.onLoading(
+fun <T : Any> UiResult<T>.onLoading(
     loading: () -> Unit,
 ) = this.also {
-    when(this) {
+    when (this) {
         is UiResult.Loading -> loading()
     }
 }
 
-fun <T: Any> ApiResult<T>.mapToUiResult() = when (this) {
-    is ApiResult.Error,
-    ApiResult.Loading -> UiResult.Loading
+fun <T : Any> ApiResult<T>.mapToUiResult() = when (this) {
+    is ApiResult.Loading -> UiResult.Loading
+    is ApiResult.Error -> UiResult.Error
     is ApiResult.Success -> UiResult.Success(data)
 }

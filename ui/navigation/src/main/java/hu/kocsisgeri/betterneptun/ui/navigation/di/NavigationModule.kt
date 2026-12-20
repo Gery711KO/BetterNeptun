@@ -5,7 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoadingDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.registry.NavigationRegistry
-import hu.kocsisgeri.betterneptun.ui.navigation.registry.navigationEntry
+import hu.kocsisgeri.betterneptun.ui.navigation.registry.navEntryInstaller
 import kotlinx.serialization.Serializable
 import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
@@ -21,7 +21,7 @@ class NavigationModule {
         registry: NavigationRegistry,
     ): Navigator = Navigator.createNavigator(
         startDestination = LoadingDestination,
-        navigationEntries = registry.navigationEntries,
+        navigationEntryInstallers = registry.navigationEntries,
     )
 }
 
@@ -29,10 +29,13 @@ class NavigationModule {
 internal class SampleModule {
 
     @Serializable
-    private class SampleDestination: NavKey
+    class SampleDestination: NavKey
 
+    /**
+     * **IMPORTANT**: Always annotate with [Single] and [Qualifier] in the DI module.
+     */
     @Single @Qualifier(SampleDestination::class)
-    fun sampleScreen() = navigationEntry<SampleDestination> {
+    fun sampleScreen() = navEntryInstaller<SampleDestination> {
         Text("Preview content")
     }
 }

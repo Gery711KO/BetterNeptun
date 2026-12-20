@@ -43,43 +43,37 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.kocsisgeri.betterneptun.domain.model.UiResult
 import hu.kocsisgeri.betterneptun.domain.model.neptun.Subject
-import hu.kocsisgeri.betterneptun.domain.service.Localization
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.localization.localized
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.randomTextSize
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.rememberShimmerProgress
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.sharedShimmer
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.sharedBoundsAnimation
 import hu.kocsisgeri.betterneptun.ui.screen.subjects.model.SubjectsScreenUiModel
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import kotlin.random.Random
 
 @Composable
 fun SubjectsScreen(
     viewModel: SubjectsViewModel = koinViewModel(),
-    navigator: Navigator = koinInject()
+    onBack: () -> Unit
 ) {
     val subjectsState by viewModel.state.collectAsStateWithLifecycle()
 
     SubjectsContent(
         subjectsState = subjectsState,
         onSelectTerm = viewModel::selectTerm,
-        onBackClick = navigator::navigateBack,
+        onBackClick = onBack,
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubjectsContent(
     subjectsState: SubjectsScreenUiModel?,
@@ -394,72 +388,67 @@ fun DetailItem(label: String, value: String) {
     }
 }
 
-@Preview(showBackground = true)
+@BetterNeptunPreview
 @Composable
 private fun SubjectsScreenSuccessPreview() {
-    BetterNeptunTheme {
-        SubjectsContent(
-            subjectsState = SubjectsScreenUiModel(
-                selectedTermId = "1",
-                filterBar = UiResult.Success(
-                    listOf(
-                        SubjectsScreenUiModel.FilterItem(
-                            id = "1",
-                            name = "2023/24/1",
-                        ),
-                        SubjectsScreenUiModel.FilterItem(
-                            id = "2",
-                            name = "2023/24/2",
-                        )
-                    )
-                ),
-                listItems = UiResult.Success(
-                    listOf(
-                        Subject(
-                            subjectId = "1",
-                            subjectCode = "GKNB_INTM001",
-                            subjectCredit = 5,
-                            subjectName = "Programozás I.",
-                            subjectRequirement = "Vizsga",
-                            termId = "2023/24/1",
-                            isCompleted = true
-                        ),
-                        Subject(
-                            subjectId = "2",
-                            subjectCode = "GKNB_INTM002",
-                            subjectCredit = 3,
-                            subjectName = "Diszkrét matematika",
-                            subjectRequirement = "Aláírás",
-                            termId = "2023/24/1",
-                            isCompleted = false
-                        )
+    SubjectsContent(
+        subjectsState = SubjectsScreenUiModel(
+            selectedTermId = "1",
+            filterBar = UiResult.Success(
+                listOf(
+                    SubjectsScreenUiModel.FilterItem(
+                        id = "1",
+                        name = "2023/24/1",
+                    ),
+                    SubjectsScreenUiModel.FilterItem(
+                        id = "2",
+                        name = "2023/24/2",
                     )
                 )
             ),
-            onSelectTerm = {},
-            onBackClick = {}
-        )
-    }
+            listItems = UiResult.Success(
+                listOf(
+                    Subject(
+                        subjectId = "1",
+                        subjectCode = "GKNB_INTM001",
+                        subjectCredit = 5,
+                        subjectName = "Programozás I.",
+                        subjectRequirement = "Vizsga",
+                        termId = "2023/24/1",
+                        isCompleted = true
+                    ),
+                    Subject(
+                        subjectId = "2",
+                        subjectCode = "GKNB_INTM002",
+                        subjectCredit = 3,
+                        subjectName = "Diszkrét matematika",
+                        subjectRequirement = "Aláírás",
+                        termId = "2023/24/1",
+                        isCompleted = false
+                    )
+                )
+            )
+        ),
+        onSelectTerm = {},
+        onBackClick = {}
+    )
 }
 
-@Preview(showBackground = true)
+@BetterNeptunPreview
 @Composable
 private fun SubjectsScreenLoadingPreview() {
-    BetterNeptunTheme {
-        SubjectsContent(
-            subjectsState = SubjectsScreenUiModel(
-                selectedTermId = "1",
-                filterBar = UiResult.Loading,
-                listItems = UiResult.Loading
-            ),
-            onSelectTerm = {},
-            onBackClick = {}
-        )
-    }
+    SubjectsContent(
+        subjectsState = SubjectsScreenUiModel(
+            selectedTermId = "1",
+            filterBar = UiResult.Loading,
+            listItems = UiResult.Loading
+        ),
+        onSelectTerm = {},
+        onBackClick = {}
+    )
 }
 
 @PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
 @Composable
 private fun SubjectItemPreview() {
     Box(modifier = Modifier.padding(16.dp)) {

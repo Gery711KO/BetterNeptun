@@ -55,8 +55,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hu.kocsisgeri.betterneptun.common.utils.formatApiDate
@@ -70,26 +68,24 @@ import hu.kocsisgeri.betterneptun.ui.designsystem.composable.AvatarImage
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.ScrollBar
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.rememberShimmerProgress
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.sharedShimmer
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
-import hu.kocsisgeri.betterneptun.ui.navigation.destination.MessageDetailDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.isLandscape
 import hu.kocsisgeri.betterneptun.ui.navigation.modifier.sharedBoundsAnimation
 import hu.kocsisgeri.betterneptun.ui.screen.messages.detail.MessageDetailContent
 import hu.kocsisgeri.betterneptun.ui.screen.messages.detail.MessageDetailViewModel
 import hu.kocsisgeri.betterneptun.ui.theme.Armata
+import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunPreview
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
-import hu.kocsisgeri.betterneptun.ui.theme.PreviewThemeProvider
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
 fun MessagesScreen(
     viewModel: MessagesViewModel = koinViewModel(),
-    navigator: Navigator = koinInject()
+    onBack: () -> Unit,
+    onMessageClick: (Message) -> Unit
 ) {
     val messages by viewModel.listItems.collectAsStateWithLifecycle()
     val selectedMessageId by viewModel.selectedMessageId.collectAsStateWithLifecycle()
@@ -104,7 +100,7 @@ fun MessagesScreen(
                 MessagesContent(
                     messages = messages,
                     selectedMessageId = selectedMessageId,
-                    onBackClick = navigator::navigateBack,
+                    onBackClick = onBack,
                     onLoadMore = viewModel::loadMore,
                     onMessageClick = { message ->
                         viewModel.selectMessage(message.id)
@@ -120,11 +116,9 @@ fun MessagesScreen(
     } else {
         MessagesContent(
             messages = messages,
-            onBackClick = navigator::navigateBack,
+            onBackClick = onBack,
             onLoadMore = viewModel::loadMore,
-            onMessageClick = { message ->
-                navigator.navigate(MessageDetailDestination(message.id))
-            },
+            onMessageClick = onMessageClick
         )
     }
 }
@@ -497,8 +491,7 @@ private fun LazyListScope.loadingMessage(messages: MessagesPager) {
     }
 }
 
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 fun MessagesSuccessPreview() {
     MessagesContent(
@@ -543,8 +536,7 @@ fun MessagesSuccessPreview() {
     )
 }
 
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 fun MessagesLoadingPreview() {
     MessagesContent(
@@ -557,8 +549,7 @@ fun MessagesLoadingPreview() {
     )
 }
 
-@PreviewLightDark
-@PreviewWrapper(PreviewThemeProvider::class)
+@BetterNeptunPreview
 @Composable
 fun MessagesErrorPreview() {
     MessagesContent(
