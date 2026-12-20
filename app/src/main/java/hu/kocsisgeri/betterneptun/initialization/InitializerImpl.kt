@@ -4,10 +4,10 @@ import dev.jordond.connectivity.Connectivity
 import hu.kocsisgeri.betterneptun.common.utils.launchReportingErrors
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorAction
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
+import hu.kocsisgeri.betterneptun.domain.error.model.ErrorGraphic
 import hu.kocsisgeri.betterneptun.domain.initializable.Initializable
 import hu.kocsisgeri.betterneptun.domain.initializable.Initializer
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
-import hu.kocsisgeri.betterneptun.ui.designsystem.R
 import hu.kocsisgeri.betterneptun.ui.error.fullScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -61,6 +61,7 @@ internal class InitializerImpl(
                                         title = LocalizationKey.ERROR_SERVER_TITLE,
                                         description = LocalizationKey.ERROR_SERVER_DESCRIPTION,
                                         primaryAction = retryAction(),
+                                        graphic = ErrorGraphic.Server,
                                         inclusive = true,
                                     )
                                 )
@@ -69,7 +70,7 @@ internal class InitializerImpl(
                     Connectivity.Status.Disconnected -> {
                         innerState.value = Initializer.State.Error(
                             ErrorContent.FullScreen(
-                                icon = R.raw.network_error_lottie,
+                                graphic = ErrorGraphic.Network,
                                 title = LocalizationKey.ERROR_NETWORK_TITLE,
                                 description = LocalizationKey.ERROR_NETWORK_DESCRIPTION,
                                 primaryAction = retryAction(),
@@ -84,10 +85,10 @@ internal class InitializerImpl(
         }
     }
 
-    private fun retryAction() = ErrorAction.Suspend(
+    private fun retryAction() = ErrorAction.Retry(
         label = LocalizationKey.ERROR_BUTTON_RETRY,
-        onSuccess = ErrorAction.PredefinedAction.NavigateToLoading,
-        action = {
+        onRetrySuccess = ErrorAction.Navigate.Destination.Loading,
+        onRetry = {
             initialize()
             val result = initializationState.first { it.doneLoading }
 

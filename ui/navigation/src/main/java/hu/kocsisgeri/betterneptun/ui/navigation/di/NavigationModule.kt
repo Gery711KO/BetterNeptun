@@ -8,9 +8,7 @@ import hu.kocsisgeri.betterneptun.ui.navigation.registry.NavigationRegistry
 import hu.kocsisgeri.betterneptun.ui.navigation.registry.navigationEntry
 import kotlinx.serialization.Serializable
 import org.koin.core.annotation.Configuration
-import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Module
-import org.koin.core.annotation.Provided
 import org.koin.core.annotation.Qualifier
 import org.koin.core.annotation.Single
 
@@ -20,7 +18,7 @@ class NavigationModule {
 
     @Single
     fun provideNavigator(
-        @Provided registry: NavigationRegistry,
+        registry: NavigationRegistry,
     ): Navigator = Navigator.createNavigator(
         startDestination = LoadingDestination,
         navigationEntries = registry.navigationEntries,

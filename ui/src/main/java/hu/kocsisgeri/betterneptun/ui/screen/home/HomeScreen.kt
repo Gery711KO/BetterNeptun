@@ -128,7 +128,7 @@ fun HomeScreen(
         onDismissPermissionRequest = {
             permissionHandler.dismissPermission(it)
         },
-        onNavigate = { navigator.navigateTo(it) }
+        onNavigate = { navigator.navigate(it) }
     )
 }
 

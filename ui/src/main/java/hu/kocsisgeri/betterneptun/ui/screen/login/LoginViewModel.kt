@@ -2,7 +2,7 @@ package hu.kocsisgeri.betterneptun.ui.screen.login
 
 import androidx.lifecycle.viewModelScope
 import hu.kocsisgeri.betterneptun.common.utils.launchReportingErrors
-import hu.kocsisgeri.betterneptun.domain.error.ErrorRegistry
+import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
 import hu.kocsisgeri.betterneptun.domain.service.Localization
 import hu.kocsisgeri.betterneptun.domain.usecase.auth.LoginUseCase
@@ -15,8 +15,8 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class LoginViewModel(
     private val loginUseCase: LoginUseCase,
-    errorRegistry: ErrorRegistry,
-) : ErrorHandlingComposeViewModel(errorRegistry) {
+    errorBus: ErrorBus,
+) : ErrorHandlingComposeViewModel(errorBus) {
 
     private val neptunCode = MutableStateFlow<String?>(null)
     private val password = MutableStateFlow<String?>(null)

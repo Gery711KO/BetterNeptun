@@ -2,7 +2,7 @@ package hu.kocsisgeri.betterneptun.ui.screen.subjects
 
 import androidx.lifecycle.viewModelScope
 import hu.kocsisgeri.betterneptun.common.utils.launchReportingErrors
-import hu.kocsisgeri.betterneptun.domain.error.ErrorRegistry
+import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorAction
 import hu.kocsisgeri.betterneptun.domain.model.UiResult
 import hu.kocsisgeri.betterneptun.domain.model.onSuccess
@@ -23,13 +23,13 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class SubjectsViewModel(
-    errorRegistry: ErrorRegistry,
+    errorBus: ErrorBus,
     getTermsUseCase: GetTermsUseCase,
     getSubjectsUseCase: GetSubjectsUseCase,
     private val fetchTermsUseCase: FetchTermsUseCase,
     private val fetchSubjectsUseCase: FetchSubjectsUseCase,
     private val navigator: Navigator,
-) : ErrorHandlingComposeViewModel(errorRegistry) {
+) : ErrorHandlingComposeViewModel(errorBus) {
 
     private val selectedTerm = MutableStateFlow<String?>(null)
 
@@ -46,13 +46,14 @@ class SubjectsViewModel(
     ).registerApiResultToGeneralFullScreenError(
         title = LocalizationKey.ERROR_FETCH_TERMS,
         description = LocalizationKey.ERROR_FETCH_DESCRIPTION,
-        primaryAction = ErrorAction.Suspend(
+        primaryAction = ErrorAction.Retry(
             label = LocalizationKey.ERROR_BUTTON_RETRY,
-            action = { fetchTermsUseCase() }
+            onRetrySuccess = ErrorAction.Navigate.Destination.Back,
+            onRetry = { fetchTermsUseCase() }
         ),
-        secondaryAction = ErrorAction.Normal(
+        secondaryAction = ErrorAction.Navigate(
             label = LocalizationKey.ERROR_BUTTON_BACKTOHOME,
-            action = ErrorAction.PredefinedAction.NavigateBackToHome
+            destination = ErrorAction.Navigate.Destination.Home
         )
     ).onEach { result ->
         result.onSuccess {
@@ -64,13 +65,14 @@ class SubjectsViewModel(
         .registerApiResultToGeneralFullScreenError(
             title = LocalizationKey.ERROR_FETCH_TERMAVERAGES,
             description = LocalizationKey.ERROR_FETCH_DESCRIPTION,
-            primaryAction = ErrorAction.Suspend(
+            primaryAction = ErrorAction.Retry(
                 label = LocalizationKey.ERROR_BUTTON_RETRY,
-                action = { fetchSubjectsUseCase(selectedTerm.value) }
+                onRetrySuccess = ErrorAction.Navigate.Destination.Back,
+                onRetry = { fetchSubjectsUseCase(selectedTerm.value) }
             ),
-            secondaryAction = ErrorAction.Normal(
+            secondaryAction = ErrorAction.Navigate(
                 label = LocalizationKey.ERROR_BUTTON_BACKTOHOME,
-                action = ErrorAction.PredefinedAction.NavigateBackToHome
+                destination = ErrorAction.Navigate.Destination.Home
             )
         )
 

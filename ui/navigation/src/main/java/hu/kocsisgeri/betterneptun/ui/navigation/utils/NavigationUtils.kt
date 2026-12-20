@@ -1,13 +1,9 @@
 package hu.kocsisgeri.betterneptun.ui.navigation.utils
 
-import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 import hu.kocsisgeri.betterneptun.common.utils.serialization.Serialization
-import hu.kocsisgeri.betterneptun.ui.navigation.LocalSharedTransitionScope
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.Transition
 import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass

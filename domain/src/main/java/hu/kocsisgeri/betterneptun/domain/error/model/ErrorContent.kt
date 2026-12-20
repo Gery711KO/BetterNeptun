@@ -1,27 +1,24 @@
 package hu.kocsisgeri.betterneptun.domain.error.model
 
-import androidx.annotation.RawRes
 import hu.kocsisgeri.betterneptun.domain.service.Localization
-import kotlinx.serialization.Serializable
 
 sealed interface ErrorContent {
 
-    companion object
+    companion object {}
 
-    @Serializable
     data class FullScreen(
-        @RawRes val icon: Int,
+        val graphic: ErrorGraphic = ErrorGraphic.Generic,
         val title: Localization,
         val description: Localization,
         val primaryAction: ErrorAction,
         val secondaryAction: ErrorAction? = null,
         val inclusive: Boolean = false,
-    ): ErrorContent
+    ) : ErrorContent
 
     data class PopUp(
         val title: Localization,
         val description: Localization,
-        val button: ErrorAction.Normal,
+        val button: ErrorAction.Navigate,
     ) : ErrorContent
 
     data class Snackbar(val text: Localization) : ErrorContent

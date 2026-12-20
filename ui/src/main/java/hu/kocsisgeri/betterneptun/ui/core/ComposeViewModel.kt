@@ -1,19 +1,10 @@
 package hu.kocsisgeri.betterneptun.ui.core
 
-import androidx.annotation.RawRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation3.runtime.NavKey
-import hu.kocsisgeri.betterneptun.domain.R
-import hu.kocsisgeri.betterneptun.domain.error.ErrorRegistry
-import hu.kocsisgeri.betterneptun.domain.error.model.ErrorAction
-import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
-import hu.kocsisgeri.betterneptun.domain.model.ApiResult
-import hu.kocsisgeri.betterneptun.domain.model.UiResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.stateIn
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -40,7 +31,7 @@ abstract class ComposeViewModel : ViewModel() {
      * @return A [StateFlow] managed within the [viewModelScope].
      */
     protected fun <T> Flow<T>.stateWhileSubscribed(default: T, timeout: Duration = 5.seconds) =
-        stateIn(viewModelScope, SharingStarted.WhileSubscribed(timeout), default)
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(timeout.inWholeMilliseconds), default)
 
     /**
      * Converts a [Flow] into a [StateFlow] that is active only while there are active subscribers.
@@ -52,5 +43,5 @@ abstract class ComposeViewModel : ViewModel() {
      * @return A [StateFlow] managed within the [viewModelScope].
      */
     protected fun <T> StateFlow<T>.stateWhileSubscribed(timeout: Duration = 5.seconds) =
-        stateIn(viewModelScope, SharingStarted.WhileSubscribed(timeout), value)
+        stateIn(viewModelScope, SharingStarted.WhileSubscribed(timeout.inWholeMilliseconds), value)
 }

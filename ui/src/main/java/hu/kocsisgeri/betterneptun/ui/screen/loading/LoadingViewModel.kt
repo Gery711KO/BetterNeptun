@@ -1,7 +1,7 @@
 package hu.kocsisgeri.betterneptun.ui.screen.loading
 
 import androidx.navigation3.runtime.NavKey
-import hu.kocsisgeri.betterneptun.domain.error.ErrorRegistry
+import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.initializable.Initializer
 import hu.kocsisgeri.betterneptun.domain.usecase.auth.LogoutUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.auth.SilentLoginUseCase
@@ -19,8 +19,8 @@ class LoadingViewModel(
     private val initializer: Initializer,
     private val logoutUseCase: LogoutUseCase,
     silentLoginUseCase: SilentLoginUseCase,
-    errorRegistry: ErrorRegistry,
-) : ErrorHandlingComposeViewModel(errorRegistry) {
+    errorBus: ErrorBus,
+) : ErrorHandlingComposeViewModel(errorBus) {
 
     val initializationState = initializer.initializationState.stateWhileSubscribed()
 

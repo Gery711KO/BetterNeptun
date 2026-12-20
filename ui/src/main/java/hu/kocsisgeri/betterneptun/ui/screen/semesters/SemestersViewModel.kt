@@ -2,8 +2,7 @@ package hu.kocsisgeri.betterneptun.ui.screen.semesters
 
 import androidx.lifecycle.viewModelScope
 import hu.kocsisgeri.betterneptun.common.utils.launchReportingErrors
-import hu.kocsisgeri.betterneptun.domain.error.ErrorRegistry
-import hu.kocsisgeri.betterneptun.domain.error.ErrorSender
+import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorAction
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
 import hu.kocsisgeri.betterneptun.domain.model.ApiResult
@@ -23,19 +22,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class SemestersViewModel(
-    errorRegistry: ErrorRegistry,
-    errorSender: ErrorSender,
+    private val errorBus: ErrorBus,
     getSemesterCreditsUseCase: GetSemesterCreditsUseCase,
     getSemesterAveragesUseCase: GetSemesterAveragesUseCase,
     private val fetchTermsUseCase: FetchTermsUseCase,
     private val fetchTermAveragesUseCase: FetchTermAveragesUseCase,
-) : ErrorHandlingComposeViewModel(errorRegistry) {
+) : ErrorHandlingComposeViewModel(errorBus) {
 
     private val credits = getSemesterCreditsUseCase(
         mapDataSet = { barData ->
@@ -50,7 +47,7 @@ class SemestersViewModel(
                 }
             )
         }
-    ).stateWhileSubscribed(ApiResult.Loading)
+    )
 
     private val averages = getSemesterAveragesUseCase(
         mapDataSet = { averageEntries, chartLabel, chartColor ->
@@ -60,7 +57,7 @@ class SemestersViewModel(
                 color = chartColor
             )
         }
-    ).stateWhileSubscribed(ApiResult.Loading)
+    )
 
     val uiState = combine(
         credits.map { it.mapToUiResult() },
@@ -70,44 +67,7 @@ class SemestersViewModel(
     }.stateWhileSubscribed(UiResult.Loading to UiResult.Loading)
 
     init {
-        viewModelScope.launchReportingErrors {
-            combine(
-                credits.filterNot { it is ApiResult.Loading },
-                averages.filterNot { it is ApiResult.Loading }
-            ) { credits, averages ->
-                listOf(credits, averages)
-            }.collect { results ->
-                when {
-                    results.all { it is ApiResult.Error } -> {
-                        errorSender.send(
-                            error = ErrorContent.fullScreen(
-                                title = LocalizationKey.ERROR_FETCH_ACADEMICDATA,
-                                description = LocalizationKey.ERROR_FETCH_DESCRIPTION,
-                                primaryAction = ErrorAction.Suspend(
-                                    label = LocalizationKey.ERROR_BUTTON_RETRY,
-                                    action = { viewModelScope.async { fetchInitialData() }.await() }
-                                ),
-                                secondaryAction = ErrorAction.Normal(
-                                    label = LocalizationKey.ERROR_BUTTON_BACKTOHOME,
-                                    action = ErrorAction.PredefinedAction.NavigateBackToHome
-                                )
-                            )
-                        )
-                    }
-                    results.any { it is ApiResult.Error } -> {
-                        results.filterIsInstance<ApiResult.Error>().first().let {
-                            errorSender.send(
-                                ErrorContent.Snackbar(LocalizationKey.ERROR_INITIALIZATION_TITLE)
-                            )
-                        }
-                    }
-                    else -> {
-                        // NO-OP
-                    }
-                }
-            }
-        }
-
+        handleErrors()
         viewModelScope.launchReportingErrors {
             fetchInitialData()
         }
@@ -125,5 +85,45 @@ class SemestersViewModel(
             async { fetchTermsUseCase() },
             async { fetchTermAveragesUseCase() }
         ).awaitAll().any { it }
+    }
+
+    private fun handleErrors() {
+        viewModelScope.launchReportingErrors {
+            combine(credits, averages) { credits, averages ->
+                listOf(credits, averages)
+            }.collect { results ->
+                if (results.any { it is ApiResult.Loading }) return@collect
+
+                when {
+                    results.all { it is ApiResult.Error } -> {
+                        errorBus.send(
+                            error = ErrorContent.fullScreen(
+                                title = LocalizationKey.ERROR_FETCH_ACADEMICDATA,
+                                description = LocalizationKey.ERROR_FETCH_DESCRIPTION,
+                                primaryAction = ErrorAction.Retry(
+                                    label = LocalizationKey.ERROR_BUTTON_RETRY,
+                                    onRetrySuccess = ErrorAction.Navigate.Destination.Back,
+                                    onRetry = { viewModelScope.async { fetchInitialData() }.await() }
+                                ),
+                                secondaryAction = ErrorAction.Navigate(
+                                    label = LocalizationKey.ERROR_BUTTON_BACKTOHOME,
+                                    destination = ErrorAction.Navigate.Destination.Home
+                                )
+                            )
+                        )
+                    }
+                    results.any { it is ApiResult.Error } -> {
+                        results.filterIsInstance<ApiResult.Error>().first().let {
+                            errorBus.send(
+                                ErrorContent.Snackbar(LocalizationKey.ERROR_INITIALIZATION_TITLE)
+                            )
+                        }
+                    }
+                    else -> {
+                        // NO-OP
+                    }
+                }
+            }
+        }
     }
 }

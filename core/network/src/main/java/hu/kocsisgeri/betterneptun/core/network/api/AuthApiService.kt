@@ -12,17 +12,9 @@ import io.ktor.http.contentType
 import org.koin.core.annotation.Named
 import org.koin.core.annotation.Singleton
 
-@Singleton
-class AuthApiService(
-    @Named("AuthClient") private val client: HttpClient
-) {
+interface AuthApiService {
 
     suspend fun authenticate(
         body: AuthenticationRequestDto
-    ): ApiResponseDto<AuthenticationResponseDto> {
-        return client.post("Account/Authenticate") {
-            contentType(ContentType.Application.Json)
-            setBody<AuthenticationRequestDto>(body)
-        }.body()
-    }
+    ): ApiResponseDto<AuthenticationResponseDto>
 }

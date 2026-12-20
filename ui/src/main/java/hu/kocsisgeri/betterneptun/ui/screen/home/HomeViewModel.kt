@@ -3,7 +3,7 @@ package hu.kocsisgeri.betterneptun.ui.screen.home
 import hu.kocsisgeri.betterneptun.common.utils.TickType
 import hu.kocsisgeri.betterneptun.common.utils.clockTickFlow
 import hu.kocsisgeri.betterneptun.common.utils.getTimeLeft
-import hu.kocsisgeri.betterneptun.domain.error.ErrorRegistry
+import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
 import hu.kocsisgeri.betterneptun.domain.model.UiResult
 import hu.kocsisgeri.betterneptun.domain.service.Localization
@@ -11,7 +11,6 @@ import hu.kocsisgeri.betterneptun.domain.usecase.home.FetchUnreadMessagesUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.home.GetCurrentCoursesUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.home.GetNextCourseUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.home.GetStudentDataUseCase
-import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.ui.core.ErrorHandlingComposeViewModel
 import hu.kocsisgeri.betterneptun.ui.screen.home.model.CurrentCourseDetail
 import hu.kocsisgeri.betterneptun.ui.screen.home.model.NextCourseDetail
@@ -29,8 +28,8 @@ class HomeViewModel(
     getCurrentCoursesUseCase: GetCurrentCoursesUseCase,
     getNextCourseUseCase: GetNextCourseUseCase,
     getStudentDataUseCase: GetStudentDataUseCase,
-    errorRegistry: ErrorRegistry,
-) : ErrorHandlingComposeViewModel(errorRegistry) {
+    errorBus: ErrorBus,
+) : ErrorHandlingComposeViewModel(errorBus) {
 
     val refresher = MutableSharedFlow<Unit>(0, 10)
     val refreshProgress = MutableSharedFlow<UiResult<Unit>>(1, 50)

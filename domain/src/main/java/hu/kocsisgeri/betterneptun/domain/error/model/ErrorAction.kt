@@ -6,22 +6,20 @@ sealed interface ErrorAction {
 
     val label: Localization
 
-    data class Suspend(
+    data class Retry(
         override val label: Localization,
-        val onSuccess: PredefinedAction = PredefinedAction.NavigateBack,
-        val action: suspend () -> Boolean
-    ): ErrorAction
+        val onRetrySuccess: Navigate.Destination,
+        val onRetry: (suspend () -> Boolean)? = null
+    ) : ErrorAction
 
-    data class Normal(
+    data class Navigate(
         override val label: Localization,
-        val action: PredefinedAction
-    ): ErrorAction
-
-    enum class PredefinedAction {
-
-        NavigateBack,
-        NavigateToLoading,
-        NavigateBackToHome,
-        PopThenNavigateBackToDestinationBeforeCurrent,
+        val destination: Destination
+    ) : ErrorAction {
+        enum class Destination {
+            Back,
+            Loading,
+            Home,
+        }
     }
 }

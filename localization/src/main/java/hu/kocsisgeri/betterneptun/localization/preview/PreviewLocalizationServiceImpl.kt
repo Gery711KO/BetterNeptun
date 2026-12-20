@@ -32,19 +32,21 @@ internal class PreviewLocalizationServiceImpl(context: Context): LocalizationSer
     }
 
 
-    private fun loadLocalizationFromAssets(context: Context): Map<String, LocalizationDictionary> {
-        val jsonString =
-            context.assets.open("default_localizations.json")
-                .bufferedReader().use { it.readText() }
+    companion object {
+        internal fun loadLocalizationFromAssets(context: Context): Map<String, LocalizationDictionary> {
+            val jsonString =
+                context.assets.open("default_localizations.json")
+                    .bufferedReader().use { it.readText() }
 
-        val rawMap =
-            Json.decodeFromString<Map<String, Map<String, String>>>(jsonString)
+            val rawMap =
+                Json.decodeFromString<Map<String, Map<String, String>>>(jsonString)
 
-        return rawMap.map { (lang, translations) ->
-            LocalizationDictionary(
-                language = lang,
-                localizations = translations
-            )
-        }.associateBy { it.language }
+            return rawMap.map { (lang, translations) ->
+                LocalizationDictionary(
+                    language = lang,
+                    localizations = translations
+                )
+            }.associateBy { it.language }
+        }
     }
 }

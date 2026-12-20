@@ -1,10 +1,9 @@
 package hu.kocsisgeri.betterneptun.ui.core
 
-import androidx.annotation.RawRes
-import hu.kocsisgeri.betterneptun.domain.R
-import hu.kocsisgeri.betterneptun.domain.error.ErrorRegistry
+import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorAction
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
+import hu.kocsisgeri.betterneptun.domain.error.model.ErrorGraphic
 import hu.kocsisgeri.betterneptun.domain.model.ApiResult
 import hu.kocsisgeri.betterneptun.domain.model.UiResult
 import hu.kocsisgeri.betterneptun.domain.model.mapToUiResult
@@ -12,26 +11,25 @@ import hu.kocsisgeri.betterneptun.domain.service.Localization
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-
 /**
- * An extension of [ComposeViewModel] that integrates with [ErrorRegistry] to provide
+ * An extension of [ComposeViewModel] that integrates with [ErrorBus] to provide
  * standardized error handling mechanisms for UI flows.
  *
  * This class provides utility functions to automatically intercept errors within [Flow]
  * and [ApiResult] streams and register them as UI-visible error states such as
  * Snackbars or Full-Screen error views, while also mapping domain results into [UiResult].
  *
- * @property errorRegistry The registry used to manage and broadcast error events to the UI.
+ * @property errorBus The registry used to manage and broadcast error events to the UI.
  */
 abstract class ErrorHandlingComposeViewModel(
-    private val errorRegistry: ErrorRegistry
+    private val errorBus: ErrorBus
 ) : ComposeViewModel() {
 
     /**
      * Registers the flow to the general error handling mechanism.
      *
      * Each emission from the flow is passed to the [contentResolver]. If the resolver returns
-     * an [ErrorContent] object, the error is dispatched through the [errorRegistry] to be
+     * an [ErrorContent] object, the error is dispatched through the [errorBus] to be
      * displayed on the UI.
      *
      * @param T The type of data emitted by the flow.
@@ -41,21 +39,20 @@ abstract class ErrorHandlingComposeViewModel(
      */
     protected fun <T> Flow<T>.registerToGeneralErrors(
         contentResolver: suspend (T) -> ErrorContent?
-    ): Flow<T> = with(errorRegistry) {
+    ): Flow<T> = with(errorBus) {
         registerToGeneralErrors { contentResolver(it) }
     }
 
     /**
-     * Registers errors from an [ApiResult] flow to the [ErrorRegistry] and transforms the stream into a [UiResult] flow.
+     * Registers errors from an [ApiResult] flow to the [ErrorBus] and transforms the stream into a [UiResult] flow.
      *
      * If the flow emits an [ApiResult.Error], the provided [contentResolver] is used to determine how the error
      * should be presented (e.g., Snackbar or FullScreen). The resulting flow maps both [ApiResult.Loading]
      * and [ApiResult.Error] to [UiResult.Loading], while [ApiResult.Success] is mapped to [UiResult.Success].
-     *
      */
     protected fun <T : Any> Flow<ApiResult<T>>.registerApiResultToGeneralErrors(
         contentResolver: suspend (error: String) -> ErrorContent?
-    ) = with(errorRegistry) {
+    ) = with(errorBus) {
         registerToGeneralErrors { result ->
             when (result) {
                 is ApiResult.Error -> contentResolver(result.error)
@@ -67,7 +64,7 @@ abstract class ErrorHandlingComposeViewModel(
     }
 
     /**
-     * Registers errors from an [ApiResult] flow to the [ErrorRegistry] to be displayed as Snackbars
+     * Registers errors from an [ApiResult] flow to the [ErrorBus] to be displayed as Snackbars
      * and transforms the stream into a [UiResult] flow.
      *
      * When the flow emits an [ApiResult.Error], the error message is automatically wrapped in an
@@ -79,7 +76,7 @@ abstract class ErrorHandlingComposeViewModel(
      */
     protected fun <T : Any> Flow<ApiResult<T>>.registerApiResultToGeneralSnackBarError(
         error: Localization
-    ) = with(errorRegistry) {
+    ) = with(errorBus) {
         registerToGeneralErrors { result ->
             when (result) {
                 is ApiResult.Error -> ErrorContent.Snackbar(error)
@@ -91,7 +88,7 @@ abstract class ErrorHandlingComposeViewModel(
     }
 
     /**
-     * Registers errors from an [ApiResult] flow to the [ErrorRegistry] as a full-screen error state
+     * Registers errors from an [ApiResult] flow to the [ErrorBus] as a full-screen error state
      * and transforms the stream into a [UiResult] flow.
      *
      * If the flow emits an [ApiResult.Error], it is captured and registered as an [ErrorContent.FullScreen]
@@ -101,7 +98,7 @@ abstract class ErrorHandlingComposeViewModel(
      * @param T The type of data contained in the [ApiResult].
      * @param description The detailed text to display on the full-screen error view.
      * @param primaryAction The main action (e.g., "Retry") to be displayed on the error screen.
-     * @param icon The Lottie animation or raw resource ID to display as the error graphic. Defaults to a standard error Lottie.
+     * @param graphic The error graphic indicator. Defaults to [ErrorGraphic.Generic].
      * @param secondaryAction An optional secondary action (e.g., "Go back") for the error screen.
      * @param inclusive Whether the error screen should cover the entire navigation stack or specific UI components.
      * @return A flow of [UiResult], where errors and loading states are represented as [UiResult.Loading].
@@ -110,14 +107,14 @@ abstract class ErrorHandlingComposeViewModel(
         title: Localization,
         description: Localization,
         primaryAction: ErrorAction,
-        @RawRes icon: Int = R.raw.error_lottie,
+        graphic: ErrorGraphic = ErrorGraphic.Generic,
         secondaryAction: ErrorAction? = null,
         inclusive: Boolean = false,
-    ) = with(errorRegistry) {
+    ) = with(errorBus) {
         registerToGeneralErrors { result ->
             when (result) {
                 is ApiResult.Error -> ErrorContent.FullScreen(
-                    icon = icon,
+                    graphic = graphic,
                     title = title,
                     description = description,
                     primaryAction = primaryAction,

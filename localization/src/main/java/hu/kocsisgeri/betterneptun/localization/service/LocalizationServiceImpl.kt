@@ -1,5 +1,6 @@
 package hu.kocsisgeri.betterneptun.localization.service
 
+import android.content.Context
 import hu.kocsisgeri.betterneptun.domain.initializable.Initializable
 import hu.kocsisgeri.betterneptun.domain.model.localization.Language
 import hu.kocsisgeri.betterneptun.domain.model.localization.LocalizationDictionary
@@ -7,23 +8,29 @@ import hu.kocsisgeri.betterneptun.domain.repository.localization.LocalizationRep
 import hu.kocsisgeri.betterneptun.domain.repository.settings.SettingsRepository
 import hu.kocsisgeri.betterneptun.domain.service.Localization
 import hu.kocsisgeri.betterneptun.domain.service.LocalizationService
+import hu.kocsisgeri.betterneptun.localization.preview.PreviewLocalizationServiceImpl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import org.koin.core.annotation.Singleton
 
 @Singleton
 internal class LocalizationServiceImpl(
+    context: Context,
     private val localizationRepository: LocalizationRepository,
     private val settingsRepository: SettingsRepository,
 ): LocalizationService, Initializable {
 
-    private val allDictionaries = MutableStateFlow(emptyList<LocalizationDictionary>())
+    private val localDictionaries = PreviewLocalizationServiceImpl
+        .loadLocalizationFromAssets(context)
+
+    private val allDictionaries = MutableStateFlow(
+        localDictionaries.values.toList()
+    )
 
     private val currentDictionary = MutableStateFlow(
-        LocalizationDictionary(
-            language = "",
-            localizations = emptyMap()
-        )
+        localDictionaries.getOrElse("hu") {
+            LocalizationDictionary("", emptyMap())
+        }
     )
 
     override val languages = MutableStateFlow(emptyList<Language>())

@@ -29,19 +29,6 @@ fun LocalDateTime.minus(duration: Duration): LocalDateTime {
     return toInstant(TimeZone.UTC).minus(duration).toLocalDateTime(TimeZone.UTC)
 }
 
-fun LocalDateTime.isBefore(other: LocalDateTime): Boolean {
-    return toInstant(TimeZone.currentSystemDefault()) < other.toInstant(TimeZone.currentSystemDefault())
-}
-
-fun LocalDateTime.isAfter(other: LocalDateTime): Boolean {
-    return toInstant(TimeZone.currentSystemDefault()) > other.toInstant(TimeZone.currentSystemDefault())
-}
-
-fun LocalDateTime.diffEpochSeconds(other: LocalDateTime): Long {
-    return toInstant(TimeZone.UTC).epochSeconds
-        .minus(other.toInstant(TimeZone.UTC).epochSeconds)
-}
-
 fun LocalDateTime.getTimeLeft(): Int {
     val diff = diffEpochSeconds(LocalDateTime.now())
     val seconds = diff.seconds.inWholeSeconds
