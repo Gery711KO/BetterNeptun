@@ -63,7 +63,7 @@ class FeatureModule {
 
     @Single
     @Qualifier(MessagesDestination::class)
-    fun messages() = navEntryInstaller<MessagesDestination>() {
+    fun messages() = navEntryInstaller<MessagesDestination> {
         MessagesScreen(
             onBack = { navigator.pop() },
             onMessageClick = { message ->

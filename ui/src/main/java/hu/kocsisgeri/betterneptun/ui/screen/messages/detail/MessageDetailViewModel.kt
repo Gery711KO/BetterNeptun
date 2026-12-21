@@ -9,11 +9,12 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class MessageDetailViewModel(
+    messageId: String?,
     getMessageDetailUseCase: GetMessageDetailUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ComposeViewModel() {
 
-    private val args = savedStateHandle.toNavKey<MessageDetailDestination>()
+    private val args = messageId ?: savedStateHandle.toNavKey<MessageDetailDestination>().messageId
 
-    val message = getMessageDetailUseCase(args.messageId).stateWhileSubscribed(null)
+    val message = getMessageDetailUseCase(args).stateWhileSubscribed(null)
 }

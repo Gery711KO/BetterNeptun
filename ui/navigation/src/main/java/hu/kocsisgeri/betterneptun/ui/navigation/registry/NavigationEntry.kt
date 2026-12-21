@@ -1,5 +1,6 @@
 package hu.kocsisgeri.betterneptun.ui.navigation.registry
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
@@ -10,6 +11,10 @@ import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.internal.registry.NavArgKey
 import hu.kocsisgeri.betterneptun.ui.navigation.internal.registry.NavEntryInstallerImpl
 import hu.kocsisgeri.betterneptun.ui.navigation.internal.registry.NavEntryScopeImpl
+import kotlinx.serialization.Serializable
+import org.koin.core.annotation.Module
+import org.koin.core.annotation.Qualifier
+import org.koin.core.annotation.Single
 import kotlin.reflect.KClass
 
 /**
@@ -39,17 +44,17 @@ interface NavEntryScope {
  * Creates a [NavEntryInstaller] for the reified navigation key type [T].
  *
  * @param T The type of [NavKey] representing the destination.
- * @param metadataScope Optional builder block to configure additional navigation metadata.
+ * @param metadata Optional builder block to configure additional navigation metadata.
  * @param content The composable content to render for destination [T].
  *
- * @sample hu.kocsisgeri.betterneptun.ui.navigation.di.SampleModule
+ * @sample SampleModule
  */
 inline fun <reified T : NavKey> navEntryInstaller(
-    noinline metadataScope: MetadataScope.(T) -> Unit = {},
+    noinline metadata: (T) -> Map<String, Any> = { emptyMap() },
     noinline content: @Composable NavEntryScope.(T) -> Unit
 ) = navEntryInstaller(
     clazz = T::class,
-    metadataScope = metadataScope,
+    metadata = metadata,
     content = content
 )
 
@@ -58,14 +63,14 @@ inline fun <reified T : NavKey> navEntryInstaller(
  *
  * @param T The type of [NavKey] representing the destination.
  * @param clazz The [KClass] of the navigation key.
- * @param metadataScope Optional builder block to configure additional navigation metadata.
+ * @param metadata Optional builder block to configure additional navigation metadata.
  * @param content The composable content to render for destination [T].
  *
- * @sample hu.kocsisgeri.betterneptun.ui.navigation.di.SampleModule
+ * @sample SampleModule
  */
 fun <T : NavKey> navEntryInstaller(
     clazz: KClass<T>,
-    metadataScope: MetadataScope.(T) -> Unit = {},
+    metadata: (T) -> Map<String, Any> = { emptyMap() },
     content: @Composable NavEntryScope.(T) -> Unit
 ): NavEntryInstaller {
     return NavEntryInstallerImpl(
@@ -73,9 +78,8 @@ fun <T : NavKey> navEntryInstaller(
             addEntryProvider(
                 clazz = clazz,
                 metadata = { key ->
-                    metadata {
-                        put(key = NavArgKey, value = key)
-                        metadataScope(key)
+                    metadata(key) + metadata {
+                        put(NavArgKey, key)
                     }
                 },
                 content = {
@@ -87,4 +91,19 @@ fun <T : NavKey> navEntryInstaller(
             )
         }
     )
+}
+
+@Module
+internal class SampleModule {
+
+    @Serializable
+    class SampleDestination: NavKey
+
+    /**
+     * **IMPORTANT**: Always annotate with [Single] and [Qualifier] in the DI module.
+     */
+    @Single @Qualifier(SampleDestination::class)
+    fun sampleScreen() = navEntryInstaller<SampleDestination> {
+        Text("Preview content")
+    }
 }

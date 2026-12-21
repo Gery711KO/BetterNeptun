@@ -54,7 +54,7 @@ internal class LocalizationServiceImpl(
         }
 
         return currentDictionary.value.localizations.isNotEmpty().also {
-            update.update { it + 1 }
+            triggerUpdate()
         }
     }
 
@@ -66,6 +66,8 @@ internal class LocalizationServiceImpl(
             currentDictionary.value = dictionary
         }
         settingsRepository.saveLanguage(languageKey)
+
+        triggerUpdate()
     }
 
     override fun localized(key: Localization): String {
@@ -75,5 +77,9 @@ internal class LocalizationServiceImpl(
             ?.replace("\\n", "\n")
 
         return localizedString?: key.key
+    }
+
+    private fun triggerUpdate() {
+        update.update { it + 1 }
     }
 }

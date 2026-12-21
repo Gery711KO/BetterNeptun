@@ -32,8 +32,8 @@ import hu.kocsisgeri.betterneptun.ui.navigation.internal.options.NavigationOptio
 import hu.kocsisgeri.betterneptun.ui.navigation.options.PopOptions
 import hu.kocsisgeri.betterneptun.ui.navigation.registry.NavEntryInstaller
 import hu.kocsisgeri.betterneptun.ui.navigation.strategy.BottomSheetSceneStrategy
+import hu.kocsisgeri.betterneptun.ui.navigation.transition.DetailTransition
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.ErrorTransition
-import hu.kocsisgeri.betterneptun.ui.navigation.transition.FadeTransition
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.SharedBoundsTransition
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.SplashTransition
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.Transition
@@ -179,15 +179,11 @@ internal class DefaultNavigator(
         val isError = initialState.isSubclassOf(
             ErrorTransition::class
         ) || targetState.isSubclassOf(ErrorTransition::class)
-        val isFade = initialState.isSubclassOf(
-            FadeTransition::class
-        ) || targetState.isSubclassOf(FadeTransition::class)
+        val isDetail = initialState.isSubclassOf(
+            DetailTransition::class
+        ) || targetState.isSubclassOf(DetailTransition::class)
 
         return when {
-            isFade -> {
-                Transition.crossFadeTransition(this)
-            }
-
             isError -> {
                 Transition.crossFadeTransition(this)
             }
@@ -201,9 +197,13 @@ internal class DefaultNavigator(
                 Transition.sharedTransition(this)
             }
 
-            else -> {
+            isDetail -> {
                 if (isPopTransition) Transition.popSlideTransition(this)
                 else Transition.slideTransition(this)
+            }
+
+            else -> {
+                Transition.crossFadeTransition(this)
             }
         }
     }

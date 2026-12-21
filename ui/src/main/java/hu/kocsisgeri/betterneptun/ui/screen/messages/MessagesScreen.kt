@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -90,36 +91,38 @@ fun MessagesScreen(
     val messages by viewModel.listItems.collectAsStateWithLifecycle()
     val selectedMessageId by viewModel.selectedMessageId.collectAsStateWithLifecycle()
 
-    if (isLandscape()) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(BetterNeptunTheme.colorScheme.background)
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                MessagesContent(
-                    messages = messages,
-                    selectedMessageId = selectedMessageId,
-                    onBackClick = onBack,
-                    onLoadMore = viewModel::loadMore,
-                    onMessageClick = { message ->
-                        viewModel.selectMessage(message.id)
-                    }
-                )
+    Box(modifier = Modifier.sharedBoundsAnimation(LocalizationKey.HOME_MENU_MESSAGES),) {
+        if (isLandscape()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BetterNeptunTheme.colorScheme.background)
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    MessagesContent(
+                        messages = messages,
+                        selectedMessageId = selectedMessageId,
+                        onBackClick = onBack,
+                        onLoadMore = viewModel::loadMore,
+                        onMessageClick = { message ->
+                            viewModel.selectMessage(message.id)
+                        }
+                    )
+                }
+                Box(modifier = Modifier.weight(1.5f)) {
+                    selectedMessageId?.let { messageId ->
+                        MessageDetailPane(messageId = messageId)
+                    } ?: NoSelectedMessageContent()
+                }
             }
-            Box(modifier = Modifier.weight(1.5f)) {
-                selectedMessageId?.let { messageId ->
-                    MessageDetailPane(messageId = messageId)
-                } ?: NoSelectedMessageContent()
-            }
+        } else {
+            MessagesContent(
+                messages = messages,
+                onBackClick = onBack,
+                onLoadMore = viewModel::loadMore,
+                onMessageClick = onMessageClick
+            )
         }
-    } else {
-        MessagesContent(
-            messages = messages,
-            onBackClick = onBack,
-            onLoadMore = viewModel::loadMore,
-            onMessageClick = onMessageClick
-        )
     }
 }
 
@@ -196,8 +199,7 @@ fun MessagesContent(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .sharedBoundsAnimation(LocalizationKey.HOME_MENU_MESSAGES),
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             if (isLandscape()) TopAppBar(
                 title = { TopBarTitle() },
@@ -230,25 +232,25 @@ fun MessagesContent(
             }
         }
     ) { paddingValues ->
+        val modifierPadding = if (isLandscape()) {
+            PaddingValues(
+                start = paddingValues.calculateStartPadding(
+                    LocalLayoutDirection.current
+                ),
+                end = BetterNeptunTheme.dimens.extraSmall,
+                top = paddingValues.calculateTopPadding(),
+                bottom = paddingValues.calculateBottomPadding()
+            )
+        } else {
+            paddingValues
+        }
+
         LazyColumn(
             state = listState,
             verticalArrangement = Arrangement.spacedBy(BetterNeptunTheme.dimens.extraSmall / 2),
             modifier = Modifier
                 .fillMaxSize()
-                .then(
-                    if (isLandscape()) {
-                        Modifier.padding(
-                            start = paddingValues.calculateStartPadding(
-                                LocalLayoutDirection.current
-                            ),
-                            end = BetterNeptunTheme.dimens.extraSmall,
-                            top = paddingValues.calculateTopPadding(),
-                            bottom = paddingValues.calculateBottomPadding()
-                        )
-                    } else {
-                        Modifier.padding(paddingValues)
-                    }
-                )
+                .padding(modifierPadding)
                 .padding(horizontal = BetterNeptunTheme.dimens.paddingSmall)
                 .clip(BetterNeptunTheme.shapes.large)
         ) {
@@ -258,7 +260,7 @@ fun MessagesContent(
         }
 
         ScrollBar(
-            modifier = Modifier.padding(paddingValues),
+            modifier = Modifier.padding(modifierPadding),
             state = listState
         )
     }

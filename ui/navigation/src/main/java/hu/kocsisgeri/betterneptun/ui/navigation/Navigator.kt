@@ -75,7 +75,7 @@ interface Navigator {
     ): Boolean
 
     /**
-     * Replaces the current screen at the top of the backstack with the provided [NavKey].
+     * Replaces the current screen at the top of the backstack [with] the provided [NavKey].
      *
      * This operation removes the last entry and adds the new one, ensuring the backstack
      * size remains the same.
