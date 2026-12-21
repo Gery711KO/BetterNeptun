@@ -1,6 +1,7 @@
 package hu.kocsisgeri.betterneptun.ui.navigation.registry
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.MetadataScope
 import androidx.navigation3.runtime.NavKey
@@ -8,6 +9,7 @@ import androidx.navigation3.runtime.metadata
 import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.internal.registry.NavArgKey
 import hu.kocsisgeri.betterneptun.ui.navigation.internal.registry.NavEntryInstallerImpl
+import hu.kocsisgeri.betterneptun.ui.navigation.internal.registry.NavEntryScopeImpl
 import kotlin.reflect.KClass
 
 /**
@@ -24,6 +26,16 @@ interface NavEntryInstaller {
 }
 
 /**
+ * Scope that is available inside a [NavEntryInstaller]'s install block.
+ *
+ * @property navigator Navigator used for navigation between screens.
+ */
+interface NavEntryScope {
+
+    val navigator: Navigator
+}
+
+/**
  * Creates a [NavEntryInstaller] for the reified navigation key type [T].
  *
  * @param T The type of [NavKey] representing the destination.
@@ -34,7 +46,7 @@ interface NavEntryInstaller {
  */
 inline fun <reified T : NavKey> navEntryInstaller(
     noinline metadataScope: MetadataScope.(T) -> Unit = {},
-    noinline content: @Composable Navigator.(T) -> Unit
+    noinline content: @Composable NavEntryScope.(T) -> Unit
 ) = navEntryInstaller(
     clazz = T::class,
     metadataScope = metadataScope,
@@ -54,7 +66,7 @@ inline fun <reified T : NavKey> navEntryInstaller(
 fun <T : NavKey> navEntryInstaller(
     clazz: KClass<T>,
     metadataScope: MetadataScope.(T) -> Unit = {},
-    content: @Composable Navigator.(T) -> Unit
+    content: @Composable NavEntryScope.(T) -> Unit
 ): NavEntryInstaller {
     return NavEntryInstallerImpl(
         entry = { navigator ->
@@ -62,14 +74,16 @@ fun <T : NavKey> navEntryInstaller(
                 clazz = clazz,
                 metadata = { key ->
                     metadata {
-                        put(
-                            key = NavArgKey,
-                            value = key
-                        )
+                        put(key = NavArgKey, value = key)
                         metadataScope(key)
                     }
                 },
-                content = { content(navigator, it) }
+                content = {
+                    val scope = remember(navigator) {
+                        NavEntryScopeImpl(navigator)
+                    }
+                    content(scope, it)
+                }
             )
         }
     )

@@ -39,7 +39,7 @@ class FeatureModule {
     @Qualifier(HomeDestination::class)
     fun home() = navEntryInstaller<HomeDestination> {
         HomeScreen(
-            onNavigate = { screen -> push(screen) },
+            onNavigate = { screen -> navigator.push(screen) },
         )
     }
 
@@ -48,7 +48,7 @@ class FeatureModule {
     fun loading() = navEntryInstaller<LoadingDestination> {
         LoadingScreen(
             onSetStartDestination = { destination ->
-                resetTo(destination)
+                navigator.resetTo(destination)
             },
         )
     }
@@ -57,17 +57,17 @@ class FeatureModule {
     @Qualifier(LoginDestination::class)
     fun login() = navEntryInstaller<LoginDestination> {
         LoginScreen(
-            onSetStartToHome = { resetTo(HomeDestination) },
+            onSetStartToHome = { navigator.resetTo(HomeDestination) },
         )
     }
 
     @Single
     @Qualifier(MessagesDestination::class)
-    fun messages() = navEntryInstaller<MessagesDestination> {
+    fun messages() = navEntryInstaller<MessagesDestination>() {
         MessagesScreen(
-            onBack = { pop() },
+            onBack = { navigator.pop() },
             onMessageClick = { message ->
-                push(MessageDetailDestination(message.id))
+                navigator.push(MessageDetailDestination(message.id))
             },
         )
     }
@@ -76,7 +76,7 @@ class FeatureModule {
     @Qualifier(MessageDetailDestination::class)
     fun messageDetail() = navEntryInstaller<MessageDetailDestination> {
         MessageDetailScreen(
-            onBack = { pop() },
+            onBack = { navigator.pop() },
         )
     }
 
@@ -84,7 +84,7 @@ class FeatureModule {
     @Qualifier(SemestersDestination::class)
     fun semesters() = navEntryInstaller<SemestersDestination> {
         SemestersScreen(
-            onBack = { pop() },
+            onBack = { navigator.pop() },
         )
     }
 
@@ -92,7 +92,7 @@ class FeatureModule {
     @Qualifier(SettingsDestination::class)
     fun settings() = navEntryInstaller<SettingsDestination> {
         SettingsScreen(
-            onBack = { pop() },
+            onBack = { navigator.pop() },
         )
     }
 
@@ -100,7 +100,7 @@ class FeatureModule {
     @Qualifier(SubjectsDestination::class)
     fun subjects() = navEntryInstaller<SubjectsDestination> {
         SubjectsScreen(
-            onBack = { pop() },
+            onBack = { navigator.pop() },
         )
     }
 
@@ -109,7 +109,7 @@ class FeatureModule {
     fun timetable() = navEntryInstaller<TimetableDestination> {
         TimetableScreen(
             initialId = it.selected,
-            onBack = { pop() },
+            onBack = { navigator.pop() },
         )
     }
 
@@ -117,9 +117,9 @@ class FeatureModule {
     @Qualifier(GeneralErrorDestination::class)
     fun generalError() = navEntryInstaller<GeneralErrorDestination> {
         GeneralErrorScreen(
-            onBack = { pop() },
-            onRetryAppStart = { resetTo(LoadingDestination) },
-            onSetStartDestinationToHome = { resetTo(HomeDestination) }
+            onBack = { navigator.pop() },
+            onRetryAppStart = { navigator.resetTo(LoadingDestination) },
+            onSetStartDestinationToHome = { navigator.resetTo(HomeDestination) }
         )
     }
 }

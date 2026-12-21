@@ -11,7 +11,6 @@ class GetTermsUseCase(private val academicRepository: AcademicRepository) {
 
     operator fun <T> invoke(
         mapTerm: (Term) -> T,
-        onNavigateBackToHome: () -> Unit,
     ) = academicRepository.terms.map { result ->
         when (result) {
             is ApiResult.Success<List<Term>> -> ApiResult.Success(result.data.map(mapTerm))

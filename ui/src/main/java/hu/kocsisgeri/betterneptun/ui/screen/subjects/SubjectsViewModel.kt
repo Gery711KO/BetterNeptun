@@ -12,8 +12,6 @@ import hu.kocsisgeri.betterneptun.domain.usecase.subjects.GetSubjectsUseCase
 import hu.kocsisgeri.betterneptun.domain.usecase.subjects.GetTermsUseCase
 import hu.kocsisgeri.betterneptun.localization.LocalizationKey
 import hu.kocsisgeri.betterneptun.ui.core.ErrorHandlingComposeViewModel
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
-import hu.kocsisgeri.betterneptun.ui.navigation.destination.HomeDestination
 import hu.kocsisgeri.betterneptun.ui.screen.subjects.model.SubjectsScreenUiModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,15 +26,11 @@ class SubjectsViewModel(
     getSubjectsUseCase: GetSubjectsUseCase,
     private val fetchTermsUseCase: FetchTermsUseCase,
     private val fetchSubjectsUseCase: FetchSubjectsUseCase,
-    private val navigator: Navigator,
 ) : ErrorHandlingComposeViewModel(errorBus) {
 
     private val selectedTerm = MutableStateFlow<String?>(null)
 
     private val termFilterItems = getTermsUseCase(
-        onNavigateBackToHome = {
-            navigator.pop(toScreen = HomeDestination)
-        },
         mapTerm = { term ->
             SubjectsScreenUiModel.FilterItem(
                 id = term.id,

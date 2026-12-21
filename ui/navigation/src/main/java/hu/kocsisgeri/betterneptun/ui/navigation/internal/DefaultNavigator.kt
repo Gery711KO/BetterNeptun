@@ -31,7 +31,9 @@ import hu.kocsisgeri.betterneptun.ui.navigation.internal.decorators.rememberScre
 import hu.kocsisgeri.betterneptun.ui.navigation.internal.options.NavigationOption
 import hu.kocsisgeri.betterneptun.ui.navigation.options.PopOptions
 import hu.kocsisgeri.betterneptun.ui.navigation.registry.NavEntryInstaller
+import hu.kocsisgeri.betterneptun.ui.navigation.strategy.BottomSheetSceneStrategy
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.ErrorTransition
+import hu.kocsisgeri.betterneptun.ui.navigation.transition.FadeTransition
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.SharedBoundsTransition
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.SplashTransition
 import hu.kocsisgeri.betterneptun.ui.navigation.transition.Transition
@@ -140,7 +142,7 @@ internal class DefaultNavigator(
                 _backStack.removeAll(_backStack - list.toSet())
             }
         } else {
-            _backStack.removeLastOrNull()
+            return false
         }
 
         if (options.contains(NavigationOption.Inclusive)) {
@@ -177,8 +179,15 @@ internal class DefaultNavigator(
         val isError = initialState.isSubclassOf(
             ErrorTransition::class
         ) || targetState.isSubclassOf(ErrorTransition::class)
+        val isFade = initialState.isSubclassOf(
+            FadeTransition::class
+        ) || targetState.isSubclassOf(FadeTransition::class)
 
         return when {
+            isFade -> {
+                Transition.crossFadeTransition(this)
+            }
+
             isError -> {
                 Transition.crossFadeTransition(this)
             }
@@ -225,8 +234,9 @@ internal class DefaultNavigator(
                 NavDisplay(
                     sharedTransitionScope = this,
                     backStack = navigator.backStack,
-                    onBack = { navigator.pop() },
+                    onBack = navigator::pop,
                     entryDecorators = entryDecorators,
+                    sceneStrategies = listOf(BottomSheetSceneStrategy()),
                     transitionSpec = transitionSpec,
                     popTransitionSpec = popTransitionSpec,
                     predictivePopTransitionSpec = predictivePopTransitionSpec,
