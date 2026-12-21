@@ -130,13 +130,8 @@ fun ErrorHost(
                             activePopUp = null
                             when (popUp.button.destination) {
                                 ErrorAction.Navigate.Destination.Back -> navigator.pop()
-                                ErrorAction.Navigate.Destination.Loading -> navigator.resetTo(
-                                    LoadingDestination
-                                )
-
-                                ErrorAction.Navigate.Destination.Home -> navigator.pop(
-                                    toScreen = HomeDestination
-                                )
+                                ErrorAction.Navigate.Destination.Loading -> navigator.resetTo(LoadingDestination)
+                                ErrorAction.Navigate.Destination.Home -> navigator.pop(HomeDestination)
                             }
                         }
                     ) {

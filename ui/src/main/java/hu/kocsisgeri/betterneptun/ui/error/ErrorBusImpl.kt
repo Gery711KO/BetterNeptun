@@ -2,23 +2,23 @@ package hu.kocsisgeri.betterneptun.ui.error
 
 import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import org.koin.core.annotation.Single
 
 @Single
-class ErrorBusImpl : ErrorBus {
+internal class ErrorBusImpl(val scope: CoroutineScope) : ErrorBus {
 
     override val errorEvents = MutableSharedFlow<ErrorContent>(
         replay = 1,
         extraBufferCapacity = 64
     )
 
-    override val errorContent = MutableSharedFlow<ErrorContent.FullScreen>(
-        replay = 1,
-        extraBufferCapacity = 1
-    )
+    override val errorContent = MutableStateFlow<ErrorContent.FullScreen?>(null)
 
     override fun <T> Flow<T>.registerToGeneralErrors(
         contentResolver: suspend (T) -> ErrorContent?
@@ -33,6 +33,11 @@ class ErrorBusImpl : ErrorBus {
     }
 
     override fun setErrorContent(errorContent: ErrorContent.FullScreen) {
-        this.errorContent.tryEmit(errorContent)
+        this.errorContent.value = errorContent
+    }
+
+    override fun clearPendingErrors() {
+        this@ErrorBusImpl.errorContent.value = null
+        errorEvents.resetReplayCache()
     }
 }

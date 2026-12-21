@@ -3,6 +3,7 @@ package hu.kocsisgeri.betterneptun.domain.error
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Interface for centralizing error handling, reporting, and event broadcasting across the application.
@@ -17,7 +18,7 @@ interface ErrorBus {
     /**
      * Stream of active full-screen error states.
      */
-    val errorContent: SharedFlow<ErrorContent.FullScreen>
+    val errorContent: StateFlow<ErrorContent.FullScreen?>
 
     /**
      * Sends an error content item to be handled by the UI.
@@ -28,6 +29,11 @@ interface ErrorBus {
      * Sets the active full-screen error content.
      */
     fun setErrorContent(errorContent: ErrorContent.FullScreen)
+
+    /**
+     * Clears every pending error from the [ErrorBus].
+     */
+    fun clearPendingErrors()
 
     /**
      * Intercepts emissions from a flow and registers error emissions to the error bus.

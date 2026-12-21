@@ -26,7 +26,8 @@ interface Transition {
 
         fun crossFadeTransition(scope: AnimatedContentTransitionScope<Scene<NavKey>>) =
             with(scope) {
-                fadeIn(tween(400)) togetherWith fadeOut(tween(400))
+                fadeIn(tween(durationMillis = 400, delayMillis = 200)) togetherWith
+                    fadeOut(tween(400))
             }
 
         fun sharedTransition(scope: AnimatedContentTransitionScope<Scene<NavKey>>) =

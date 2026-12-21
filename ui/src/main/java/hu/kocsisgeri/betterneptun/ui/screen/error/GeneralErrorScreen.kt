@@ -1,14 +1,13 @@
 package hu.kocsisgeri.betterneptun.ui.screen.error
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -64,7 +63,7 @@ fun GeneralErrorScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val content by viewModel.latestErrorContent.collectAsStateWithLifecycle()
 
-    LifecycleStartEffect(Unit) {
+    DisposableEffect(Unit) {
         scope.launch {
             viewModel.errorNavigation.collect { destination ->
                 when (destination) {
@@ -74,20 +73,22 @@ fun GeneralErrorScreen(
                 }
             }
         }
-        onStopOrDispose {  }
+
+        onDispose {
+            viewModel.clearPendingErrors()
+        }
     }
 
     BackHandler {
         // Keep user on error screen.
     }
 
-    AnimatedContent(
+    CapturedAnimatedVisibility(
         modifier = Modifier.fillMaxSize(),
-        targetState = content,
-        transitionSpec = {
-            fadeIn(tween(300)) togetherWith fadeOut(tween(300))
-        }
-    ) { content ->
+        visible = content != null,
+        enter = fadeIn(tween(300)),
+        exit = fadeOut(tween(300)),
+    ) {
         ErrorScreenContent(
             content = content,
             isLoading = isLoading,

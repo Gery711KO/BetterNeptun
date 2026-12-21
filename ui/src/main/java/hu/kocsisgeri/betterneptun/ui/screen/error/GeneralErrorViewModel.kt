@@ -15,7 +15,7 @@ import org.koin.core.annotation.KoinViewModel
 import kotlin.time.Duration.Companion.seconds
 
 @KoinViewModel
-class GeneralErrorViewModel(errorBus: ErrorBus) : ComposeViewModel() {
+class GeneralErrorViewModel(private val errorBus: ErrorBus) : ComposeViewModel() {
 
     private val mutex = Mutex()
 
@@ -30,7 +30,7 @@ class GeneralErrorViewModel(errorBus: ErrorBus) : ComposeViewModel() {
     val errorNavigation = _errorNavigation.asSharedFlow()
 
     val latestErrorContent = errorBus.errorContent
-        .stateWhileSubscribed(null)
+        .stateWhileSubscribed()
 
     fun launchAction(errorAction: ErrorAction) {
         if (mutex.isLocked) return
@@ -54,5 +54,9 @@ class GeneralErrorViewModel(errorBus: ErrorBus) : ComposeViewModel() {
         }.invokeOnCompletion {
             _isLoading.value = false
         }
+    }
+
+    fun clearPendingErrors() {
+        errorBus.clearPendingErrors()
     }
 }
