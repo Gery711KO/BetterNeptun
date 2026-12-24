@@ -17,10 +17,6 @@ class NavigationModule {
     fun provideDestinatorRegistry(installer: List<NavEntryInstaller>) =
         Destinator.Registry(installer)
 
-    @Single
-    fun provideNavigator() =
-        Destinator.create(startDestination = LoadingDestination)
-
     @Singleton
     fun provideDeeplinkResolver(registry: Destinator.Registry) =
         DeeplinkResolver(registry.deeplinkRegistry)

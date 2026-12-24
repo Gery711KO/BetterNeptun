@@ -1,7 +1,8 @@
 package hu.kocsisgeri.betterneptun.ui.di
 
-import com.gery711k.destinator.Destinator.Companion.navEntryInstaller
-import com.gery711k.destinator.transition.Transition
+import com.gery711k.destinator.Destinator
+import com.gery711k.destinator.navEntryInstaller
+import com.gery711k.destinator.transition
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.GeneralErrorDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.HomeDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoadingDestination
@@ -40,8 +41,8 @@ class FeatureModule {
 
     @Single
     @Qualifier(HomeDestination::class)
-    fun home() = navEntryInstaller<HomeDestination>(
-        metadata = { Transition.transition(SplashTransition) }
+    fun home() = Destinator.navEntryInstaller<HomeDestination>(
+        metadata = { Destinator.transition(SplashTransition) }
     ) {
         HomeScreen(
             onNavigate = { screen -> navigator.push(screen) },
@@ -50,8 +51,8 @@ class FeatureModule {
 
     @Single
     @Qualifier(LoadingDestination::class)
-    fun loading() = navEntryInstaller<LoadingDestination>(
-        metadata = { Transition.transition(SplashTransition) }
+    fun loading() = Destinator.navEntryInstaller<LoadingDestination>(
+        metadata = { Destinator.transition(SplashTransition) }
     ) {
         LoadingScreen(
             onSetStartDestination = { destination ->
@@ -62,8 +63,8 @@ class FeatureModule {
 
     @Single
     @Qualifier(LoginDestination::class)
-    fun login() = navEntryInstaller<LoginDestination>(
-        metadata = { Transition.transition(SplashTransition) }
+    fun login() = Destinator.navEntryInstaller<LoginDestination>(
+        metadata = { Destinator.transition(SplashTransition) }
     ) {
         LoginScreen(
             onSetStartToHome = { navigator.resetTo(HomeDestination) },
@@ -72,7 +73,7 @@ class FeatureModule {
 
     @Single
     @Qualifier(MessagesDestination::class)
-    fun messages() = navEntryInstaller<MessagesDestination> {
+    fun messages() = Destinator.navEntryInstaller<MessagesDestination> {
         MessagesScreen(
             onBack = { navigator.pop() },
             onMessageClick = { message ->
@@ -83,9 +84,9 @@ class FeatureModule {
 
     @Single
     @Qualifier(MessageDetailDestination::class)
-    fun messageDetail() = navEntryInstaller<MessageDetailDestination>(
+    fun messageDetail() = Destinator.navEntryInstaller<MessageDetailDestination>(
         metadata = {
-            Transition.transition(SlideInOutTransition)
+            Destinator.transition(SlideInOutTransition)
         }
     ) {
         MessageDetailScreen(
@@ -95,7 +96,7 @@ class FeatureModule {
 
     @Single
     @Qualifier(SemestersDestination::class)
-    fun semesters() = navEntryInstaller<SemestersDestination> {
+    fun semesters() = Destinator.navEntryInstaller<SemestersDestination> {
         SemestersScreen(
             onBack = { navigator.pop() },
         )
@@ -103,7 +104,7 @@ class FeatureModule {
 
     @Single
     @Qualifier(SettingsDestination::class)
-    fun settings() = navEntryInstaller<SettingsDestination> {
+    fun settings() = Destinator.navEntryInstaller<SettingsDestination> {
         SettingsScreen(
             onBack = { navigator.pop() },
         )
@@ -111,7 +112,7 @@ class FeatureModule {
 
     @Single
     @Qualifier(SubjectsDestination::class)
-    fun subjects() = navEntryInstaller<SubjectsDestination> {
+    fun subjects() = Destinator.navEntryInstaller<SubjectsDestination> {
         SubjectsScreen(
             onBack = { navigator.pop() },
         )
@@ -119,7 +120,7 @@ class FeatureModule {
 
     @Single
     @Qualifier(TimetableDestination::class)
-    fun timetable() = navEntryInstaller<TimetableDestination> {
+    fun timetable() = Destinator.navEntryInstaller<TimetableDestination> {
         TimetableScreen(
             initialId = it.selected,
             onBack = { navigator.pop() },
@@ -128,7 +129,7 @@ class FeatureModule {
 
     @Single
     @Qualifier(GeneralErrorDestination::class)
-    fun generalError() = navEntryInstaller<GeneralErrorDestination> {
+    fun generalError() = Destinator.navEntryInstaller<GeneralErrorDestination> {
         GeneralErrorScreen(
             onBack = { navigator.pop() },
             onRetryAppStart = { navigator.resetTo(LoadingDestination) },

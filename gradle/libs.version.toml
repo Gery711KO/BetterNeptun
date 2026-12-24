@@ -55,7 +55,7 @@ calendarKmp = "2.10.1"
 lottie = "6.7.1"
 connectivity = "2.4.1"
 stackedSnackbar = "1.0.4"
-destinator = "0.9.3"
+destinator = "1.0.0"
 
 [libraries]
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }

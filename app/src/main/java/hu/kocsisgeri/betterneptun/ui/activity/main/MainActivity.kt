@@ -15,6 +15,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.gery711k.destinator.Destinator
 import com.gery711k.destinator.DestinatorHost
+import com.gery711k.destinator.rememberDestinator
+import hu.kocsisgeri.betterneptun.domain.auth.LogoutDispatcher
 import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.localization.Localizer
 import hu.kocsisgeri.betterneptun.domain.model.ThemeMode
@@ -22,6 +24,8 @@ import hu.kocsisgeri.betterneptun.localization.ProvideLocalization
 import hu.kocsisgeri.betterneptun.localization.rememberLocalizationProviderScope
 import hu.kocsisgeri.betterneptun.ui.core.permission.PermissionHandler
 import hu.kocsisgeri.betterneptun.ui.error.ErrorHost
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoadingDestination
+import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoginDestination
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -32,9 +36,9 @@ import timber.log.Timber
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by inject()
-    private val navigator: Destinator by inject()
     private val registry: Destinator.Registry by inject()
     private val errorBus: ErrorBus by inject()
+    private val logoutDispatcher: LogoutDispatcher by inject()
 
     private val permissionHandler: PermissionHandler by inject()
 
@@ -52,20 +56,31 @@ class MainActivity : AppCompatActivity() {
         permissionHandler.getPermissions(this).launchIn(lifecycleScope)
 
         setContent {
-            NonContentExtras()
-            MainContent(initialThemeMode)
+            val navigator = rememberDestinator(LoadingDestination)
+
+            LaunchedEffect(Unit) {
+                logoutDispatcher.onLogoutFlow.collect {
+                    navigator.resetTo(LoginDestination)
+                }
+            }
+
+            NonContentExtras(navigator)
+            MainContent(initialThemeMode, navigator)
         }
     }
 
     @Composable
-    private fun NonContentExtras() {
+    private fun NonContentExtras(navigator: Destinator) {
         LaunchedEffect(navigator.currentDestination) {
             Timber.tag("Navigation").d("BackStack: ${navigator.backStack.toList()}")
         }
     }
 
     @Composable
-    private fun MainContent(initialTheme: ThemeMode) {
+    private fun MainContent(
+        initialTheme: ThemeMode,
+        navigator: Destinator
+    ) {
         val localizationProviderScope = rememberLocalizationProviderScope(localizer)
         val themeMode by viewModel.themeMode.collectAsStateWithLifecycle(initialTheme)
 
