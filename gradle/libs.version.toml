@@ -55,6 +55,7 @@ calendarKmp = "2.10.1"
 lottie = "6.7.1"
 connectivity = "2.4.1"
 stackedSnackbar = "1.0.4"
+destinator = "0.9.3"
 
 [libraries]
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
@@ -168,6 +169,8 @@ connectivity-http = { module = "dev.jordond.connectivity:connectivity-http", ver
 connectivity-compose = { module = "dev.jordond.connectivity:connectivity-compose", version.ref = "connectivity" }
 connectivity-compose-device = { module = "dev.jordond.connectivity:connectivity-compose-device", version.ref = "connectivity" }
 connectivity-compose-http = { module = "dev.jordond.connectivity:connectivity-compose-http", version.ref = "connectivity" }
+
+destinator = { module = "com.github.gery711ko:destinator", version.ref = "destinator" }
 
 [plugins]
 betterneptun-application = { id = "betterneptun.android.application" }

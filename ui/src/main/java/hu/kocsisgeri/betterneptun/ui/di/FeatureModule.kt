@@ -1,5 +1,7 @@
 package hu.kocsisgeri.betterneptun.ui.di
 
+import com.gery711k.destinator.Destinator.Companion.navEntryInstaller
+import com.gery711k.destinator.transition.Transition
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.GeneralErrorDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.HomeDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoadingDestination
@@ -10,7 +12,8 @@ import hu.kocsisgeri.betterneptun.ui.navigation.destination.SemestersDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.SettingsDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.SubjectsDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.TimetableDestination
-import hu.kocsisgeri.betterneptun.ui.navigation.registry.navEntryInstaller
+import hu.kocsisgeri.betterneptun.ui.navigation.transition.SlideInOutTransition
+import hu.kocsisgeri.betterneptun.ui.navigation.transition.SplashTransition
 import hu.kocsisgeri.betterneptun.ui.screen.error.GeneralErrorScreen
 import hu.kocsisgeri.betterneptun.ui.screen.home.HomeScreen
 import hu.kocsisgeri.betterneptun.ui.screen.loading.LoadingScreen
@@ -37,7 +40,9 @@ class FeatureModule {
 
     @Single
     @Qualifier(HomeDestination::class)
-    fun home() = navEntryInstaller<HomeDestination> {
+    fun home() = navEntryInstaller<HomeDestination>(
+        metadata = { Transition.transition(SplashTransition) }
+    ) {
         HomeScreen(
             onNavigate = { screen -> navigator.push(screen) },
         )
@@ -45,7 +50,9 @@ class FeatureModule {
 
     @Single
     @Qualifier(LoadingDestination::class)
-    fun loading() = navEntryInstaller<LoadingDestination> {
+    fun loading() = navEntryInstaller<LoadingDestination>(
+        metadata = { Transition.transition(SplashTransition) }
+    ) {
         LoadingScreen(
             onSetStartDestination = { destination ->
                 navigator.resetTo(destination)
@@ -55,7 +62,9 @@ class FeatureModule {
 
     @Single
     @Qualifier(LoginDestination::class)
-    fun login() = navEntryInstaller<LoginDestination> {
+    fun login() = navEntryInstaller<LoginDestination>(
+        metadata = { Transition.transition(SplashTransition) }
+    ) {
         LoginScreen(
             onSetStartToHome = { navigator.resetTo(HomeDestination) },
         )
@@ -74,7 +83,11 @@ class FeatureModule {
 
     @Single
     @Qualifier(MessageDetailDestination::class)
-    fun messageDetail() = navEntryInstaller<MessageDetailDestination> {
+    fun messageDetail() = navEntryInstaller<MessageDetailDestination>(
+        metadata = {
+            Transition.transition(SlideInOutTransition)
+        }
+    ) {
         MessageDetailScreen(
             onBack = { navigator.pop() },
         )

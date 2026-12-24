@@ -13,6 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.gery711k.destinator.Destinator
+import com.gery711k.destinator.DestinatorHost
 import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.localization.Localizer
 import hu.kocsisgeri.betterneptun.domain.model.ThemeMode
@@ -20,7 +22,6 @@ import hu.kocsisgeri.betterneptun.localization.ProvideLocalization
 import hu.kocsisgeri.betterneptun.localization.rememberLocalizationProviderScope
 import hu.kocsisgeri.betterneptun.ui.core.permission.PermissionHandler
 import hu.kocsisgeri.betterneptun.ui.error.ErrorHost
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.theme.BetterNeptunTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -31,7 +32,8 @@ import timber.log.Timber
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by inject()
-    private val navigator: Navigator by inject()
+    private val navigator: Destinator by inject()
+    private val registry: Destinator.Registry by inject()
     private val errorBus: ErrorBus by inject()
 
     private val permissionHandler: PermissionHandler by inject()
@@ -57,7 +59,7 @@ class MainActivity : AppCompatActivity() {
 
     @Composable
     private fun NonContentExtras() {
-        LaunchedEffect(navigator.currentScreen) {
+        LaunchedEffect(navigator.currentDestination) {
             Timber.tag("Navigation").d("BackStack: ${navigator.backStack.toList()}")
         }
     }
@@ -96,7 +98,10 @@ class MainActivity : AppCompatActivity() {
                     navigator = navigator,
                     errorBus = errorBus
                 ) {
-                    navigator.Content()
+                    DestinatorHost(
+                        destinator = navigator,
+                        registry = registry
+                    )
                 }
             }
         }

@@ -5,4 +5,4 @@ import hu.kocsisgeri.betterneptun.ui.navigation.transition.SplashTransition
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object LoginDestination: NavKey, SplashTransition
+data object LoginDestination: NavKey

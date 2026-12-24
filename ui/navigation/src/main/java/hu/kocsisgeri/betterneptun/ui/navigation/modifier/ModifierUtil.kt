@@ -11,11 +11,11 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import hu.kocsisgeri.betterneptun.ui.theme.sharedTransitionScope
+import com.gery711k.destinator.LocalSharedTransitionScope
 
 @Composable
 fun Modifier.sharedBoundsAnimation(key: Any): Modifier = composed {
-    with(sharedTransitionScope) {
+    with(LocalSharedTransitionScope.current) {
         sharedBounds(
             sharedContentState = rememberSharedContentState(key),
             animatedVisibilityScope = LocalNavAnimatedContentScope.current,

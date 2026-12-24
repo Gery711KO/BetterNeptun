@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.tooling.preview.PreviewWrapperProvider
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import com.gery711k.destinator.LocalSharedTransitionScope
 
 @Retention(AnnotationRetention.BINARY)
 @Target(AnnotationTarget.FUNCTION)
@@ -44,9 +45,12 @@ internal class PreviewThemeProvider : PreviewWrapperProvider {
                         modifier = Modifier.fillMaxSize(),
                         color = BetterNeptunTheme.colorScheme.background,
                         content = {
-                            CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
-                                SharedTransitionLayout {
-                                    ProvideSharedTransitionScope(content)
+                            SharedTransitionLayout {
+                                CompositionLocalProvider(
+                                    LocalNavAnimatedContentScope provides this@AnimatedContent,
+                                    LocalSharedTransitionScope provides this@SharedTransitionLayout
+                                ) {
+                                    content()
                                 }
                             }
                         }

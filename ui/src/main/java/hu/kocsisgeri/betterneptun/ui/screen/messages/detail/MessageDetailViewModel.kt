@@ -1,10 +1,10 @@
 package hu.kocsisgeri.betterneptun.ui.screen.messages.detail
 
 import androidx.lifecycle.SavedStateHandle
+import com.gery711k.destinator.utils.toNavKey
 import hu.kocsisgeri.betterneptun.domain.usecase.messages.GetMessageDetailUseCase
 import hu.kocsisgeri.betterneptun.ui.core.ComposeViewModel
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.MessageDetailDestination
-import hu.kocsisgeri.betterneptun.ui.navigation.utils.toNavKey
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel

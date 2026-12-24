@@ -10,4 +10,8 @@ betterNeptun {
     setup(SpecialLayers.Theme)
     setupCompose()
     setupNavigation3()
+
+    dependencies {
+        implementation(libs.destinator)
+    }
 }

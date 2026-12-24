@@ -1,6 +1,5 @@
 package hu.kocsisgeri.betterneptun.ui.theme
 
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -13,13 +12,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.compositionLocalWithComputedDefaultOf
 import androidx.compose.ui.platform.LocalContext
-
-internal val LocalSharedTransitionScope =
-    compositionLocalWithComputedDefaultOf<SharedTransitionScope> {
-        error("No shared transition scope provided")
-    }
 
 object BetterNeptunTheme {
     val colorScheme: ColorScheme
@@ -119,28 +112,4 @@ fun BetterNeptunTheme(
             content = content
         )
     }
-}
-
-/**
- * Retrieves the current [SharedTransitionScope].
- *
- * This property provides a convenient way to access the scope required for defining
- * shared element transitions within Composable functions.
- */
-val sharedTransitionScope: SharedTransitionScope
-    @Composable get() = LocalSharedTransitionScope.current
-
-/**
- * Provides the current [SharedTransitionScope] to the composition tree.
- * This allows child composables to access the transition scope using the [sharedTransitionScope]
- * property without needing to pass it explicitly through the hierarchy.
- *
- * @param content The composable content that will have access to the provided scope.
- */
-@Composable
-fun SharedTransitionScope.ProvideSharedTransitionScope(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalSharedTransitionScope provides this,
-        content = content
-    )
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.gery711k.destinator.Destinator
 import hu.kocsisgeri.betterneptun.domain.error.ErrorBus
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorAction
 import hu.kocsisgeri.betterneptun.domain.error.model.ErrorContent
@@ -22,7 +23,6 @@ import hu.kocsisgeri.betterneptun.ui.designsystem.composable.snackbar.StackedSna
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.snackbar.StackedSnackbarDuration
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.snackbar.StackedSnackbarHost
 import hu.kocsisgeri.betterneptun.ui.designsystem.composable.snackbar.rememberStackedSnackbarHostState
-import hu.kocsisgeri.betterneptun.ui.navigation.Navigator
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.GeneralErrorDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.HomeDestination
 import hu.kocsisgeri.betterneptun.ui.navigation.destination.LoadingDestination
@@ -40,7 +40,7 @@ import timber.log.Timber
 @Composable
 fun ErrorHost(
     errorBus: ErrorBus,
-    navigator: Navigator,
+    navigator: Destinator,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -55,7 +55,7 @@ fun ErrorHost(
         val errorJob = scope.launch {
             errorBus.errorEvents.buffer(Channel.UNLIMITED)
                 .flatMapConcat { error ->
-                    val errorSource = navigator.currentScreen
+                    val errorSource = navigator.currentDestination
 
                     snapshotFlow { navigator.isNavigationAllowed().value }
                         .filter { it }
@@ -66,17 +66,17 @@ fun ErrorHost(
                         }
                 }
                 .collect { (errorContent, source) ->
-                    val canNavigateToError = source::class == navigator.currentScreen::class
+                    val canNavigateToError = source::class == navigator.currentDestination::class
 
                     if (!canNavigateToError && errorContent is ErrorContent.FullScreen) {
                         Timber.tag("ErrorHost").d("[$source] - Navigation is not possible to: $errorContent")
                     }
 
-                    Timber.tag("ErrorHost").d("[${navigator.currentScreen}] - Error received: $errorContent")
+                    Timber.tag("ErrorHost").d("[${navigator.currentDestination}] - Error received: $errorContent")
 
                     when (errorContent) {
                         is ErrorContent.FullScreen -> {
-                            if (navigator.currentScreen != GeneralErrorDestination) {
+                            if (navigator.currentDestination != GeneralErrorDestination) {
                                 errorBus.setErrorContent(errorContent)
                                 navigator.push(GeneralErrorDestination)
                             }
